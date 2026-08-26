@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two-Person Gym Companion · Bạn đồng hành phòng gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c2321;
+  --ink-soft:#48524e;
+  --steel:#7d8a85;
+  --paper:#eef1ec;
+  --card:#ffffff;
+  --line:#d9ded7;
+  --blue:#2456a6;      /* legs — 20 kg plate */
+  --blue-soft:#e3ebf7;
+  --yellow:#c98a0a;    /* cardio — 15 kg plate */
+  --yellow-soft:#faf0d8;
+  --green:#2e7d4f;     /* go / warm-up — 10 kg plate */
+  --green-soft:#e2efe7;
+  --red:#c23b3b;       /* stop — 25 kg plate */
+  --red-soft:#f9e4e4;
+  --purple:#5a4fa3;    /* push & pull */
+  --purple-soft:#e9e7f6;
+  --teal:#22766d;      /* core */
+  --teal-soft:#e0efed;
+  --disp:"Barlow Condensed", "Arial Narrow", sans-serif;
+  --body:"Barlow", "Segoe UI", Roboto, Arial, sans-serif;
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+body{
+  font-family:var(--body);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.55;
+}
+a{color:var(--blue)}
+button{font-family:var(--body);cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+
+/* ---------- header ---------- */
+header.top{
+  position:sticky;top:0;z-index:50;
+  background:var(--ink);color:#f2f4f1;
+  padding:10px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .plate{flex:none}
+.brand h1{
+  font-family:var(--disp);font-weight:700;font-size:20px;
+  text-transform:uppercase;letter-spacing:.04em;line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lang{display:flex;border:1px solid #4a544f;border-radius:999px;overflow:hidden;flex:none}
+.lang button{
+  background:transparent;color:#c9cfc9;border:0;
+  padding:6px 14px;font-size:13px;font-weight:600;letter-spacing:.03em;
+}
+.lang button[aria-pressed="true"]{background:#f2f4f1;color:var(--ink)}
+
+/* ---------- layout ---------- */
+main{max-width:980px;margin:0 auto;padding:20px 16px 80px}
+section{margin-top:44px}
+.eyebrow{
+  font-family:var(--disp);font-weight:600;font-size:14px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--steel);
+  display:flex;align-items:center;gap:10px;
+}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+h2.sec{
+  font-family:var(--disp);font-weight:700;font-size:34px;line-height:1.05;
+  text-transform:uppercase;letter-spacing:.02em;margin:6px 0 6px;
+}
+p.lead{color:var(--ink-soft);max-width:640px;margin-bottom:18px}
+
+/* ---------- plate icon ---------- */
+.plate{
+  display:inline-block;width:16px;height:16px;border-radius:50%;
+  border:5px solid var(--pc,var(--steel));background:var(--paper);
+}
+.plate.lg{width:22px;height:22px;border-width:7px}
+
+/* ---------- decision engine ---------- */
+.engine{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 18px;
+}
+.q{margin-bottom:16px}
+.q label.qt{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+.q .hint{font-weight:400;color:var(--steel);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{
+  border:1.5px solid var(--line);background:var(--paper);color:var(--ink);
+  border-radius:8px;padding:10px 14px;font-size:15px;font-weight:500;
+  min-height:44px;
+}
+.seg button[aria-pressed="true"]{
+  background:var(--ink);border-color:var(--ink);color:#fff;
+}
+.seg button.kg[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
+.seg button.ka[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow)}
+.seg button.kr[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+.build{
+  width:100%;margin-top:6px;border:0;border-radius:8px;
+  background:var(--blue);color:#fff;
+  font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase;
+  padding:14px;min-height:52px;
+}
+.build:active{transform:scale(.99)}
+
+/* ---------- session card ---------- */
+.session{margin-top:22px;display:none}
+.session.on{display:block}
+.scard{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;
+}
+.scard .shead{
+  background:var(--ink);color:#f2f4f1;padding:16px 18px;
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.scard .shead h3{
+  font-family:var(--disp);font-weight:700;font-size:30px;text-transform:uppercase;letter-spacing:.03em;line-height:1;
+}
+.scard .shead .dur{font-size:14px;color:#c9cfc9}
+.swhy{
+  padding:12px 18px;border-bottom:1px solid var(--line);
+  font-size:14px;color:var(--ink-soft);background:var(--paper);
+}
+.swhy ul{margin:4px 0 0 18px}
+.block{padding:14px 18px;border-bottom:1px solid var(--line)}
+.block:last-child{border-bottom:0}
+.block h4{
+  font-family:var(--disp);font-weight:600;font-size:16px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--steel);margin-bottom:10px;display:flex;gap:8px;align-items:center;
+}
+.block h4 .bno{
+  font-size:13px;background:var(--ink);color:#fff;border-radius:4px;padding:1px 7px;letter-spacing:.05em;
+}
+.exrow{
+  display:flex;align-items:flex-start;gap:10px;padding:9px 0;
+  border-top:1px dashed var(--line);
+}
+.exrow:first-of-type{border-top:0}
+.exrow .plate{margin-top:4px;flex:none}
+.exrow .exmain{flex:1;min-width:0}
+.exrow .exname{font-weight:600}
+.exrow .exname button{
+  background:none;border:0;color:var(--blue);font-weight:600;font-size:16px;
+  text-decoration:underline;text-underline-offset:3px;padding:0;text-align:left;
+}
+.exrow .dose{font-family:var(--disp);font-weight:700;font-size:19px;letter-spacing:.03em;white-space:nowrap}
+.chip{
+  display:inline-block;font-size:12.5px;font-weight:600;border-radius:5px;
+  padding:2px 8px;margin:4px 6px 0 0;
+}
+.chip.warn{background:var(--yellow-soft);color:#7a5406}
+.chip.stop{background:var(--red-soft);color:#8a2626}
+.chip.foot{background:var(--teal-soft);color:#175048}
+.chip.up{background:var(--green-soft);color:#1d5637}
+
+/* ---------- library ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.filters button{
+  border:1.5px solid var(--line);background:var(--card);border-radius:999px;
+  padding:8px 14px;font-size:14px;font-weight:500;display:flex;gap:7px;align-items:center;min-height:40px;
+}
+.filters button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.filters button[aria-pressed="true"] .plate{background:var(--ink)}
+.lib{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.lib{grid-template-columns:1fr 1fr}}
+details.ex{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;
+}
+details.ex summary{
+  list-style:none;display:flex;align-items:center;gap:12px;
+  padding:14px 16px;cursor:pointer;user-select:none;
+}
+details.ex summary::-webkit-details-marker{display:none}
+details.ex summary .plate{flex:none}
+details.ex summary .nm{flex:1;min-width:0}
+details.ex summary .nm .n1{font-weight:600;line-height:1.25}
+details.ex summary .nm .n2{font-size:13px;color:var(--steel)}
+details.ex summary .arrow{
+  flex:none;font-family:var(--disp);font-size:20px;color:var(--steel);
+  transition:transform .18s ease;
+}
+details.ex[open] summary .arrow{transform:rotate(90deg)}
+details.ex .exbody{padding:0 16px 16px;font-size:15px}
+.exsec{margin-top:10px}
+.exsec .tt{
+  font-family:var(--disp);font-weight:600;font-size:13.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);
+  margin-bottom:4px;
+}
+.exsec ol,.exsec ul{margin-left:20px}
+.exsec li{margin:3px 0}
+.kneenote{
+  margin-top:12px;border-left:4px solid var(--green);background:var(--green-soft);
+  padding:9px 12px;border-radius:0 6px 6px 0;font-size:14.5px;
+}
+.dosebar{
+  margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:6px;
+  padding:8px 12px;font-family:var(--disp);font-weight:700;font-size:18px;letter-spacing:.03em;
+}
+
+/* ---------- reference ---------- */
+.refgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:820px){.refgrid{grid-template-columns:1fr 1fr}}
+.refcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.refcard h3{
+  font-family:var(--disp);font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.03em;margin-bottom:10px;
+}
+.hrrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hrrow input[type=range]{flex:1;accent-color:var(--blue);min-height:32px}
+.hrrow .val{font-family:var(--disp);font-weight:700;font-size:22px;min-width:34px;text-align:right}
+.hrcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.hrc{background:var(--paper);border-radius:8px;padding:10px 12px}
+.hrc .l{font-size:12.5px;color:var(--steel);margin-bottom:2px}
+.hrc .v{font-family:var(--disp);font-weight:700;font-size:24px;line-height:1}
+.hrc .v small{font-family:var(--body);font-weight:400;font-size:12px;color:var(--steel)}
+.hrband{display:flex;height:20px;border-radius:6px;overflow:hidden;margin:14px 0 4px}
+.hrband div{border-left:2px solid var(--card)}
+.hrband div:first-child{border-left:0}
+.hrlabels{display:flex;font-size:12px;color:var(--ink-soft)}
+.hrlabels div{text-align:center}
+.tl{display:flex;flex-direction:column;gap:10px}
+.tlrow{display:flex;gap:12px;align-items:flex-start;border-radius:8px;padding:10px 12px}
+.tlrow .dot{width:16px;height:16px;border-radius:50%;flex:none;margin-top:3px}
+.tlrow b{display:block}
+.tlrow.g{background:var(--green-soft)} .tlrow.g .dot{background:var(--green)}
+.tlrow.a{background:var(--yellow-soft)} .tlrow.a .dot{background:var(--yellow)}
+.tlrow.r{background:var(--red-soft)} .tlrow.r .dot{background:var(--red)}
+.feet li{margin:6px 0}
+footer{
+  margin-top:56px;padding:20px 16px;text-align:center;
+  font-size:13px;color:var(--steel);border-top:1px solid var(--line);
+}
+@media print{
+  header.top,.engine,.filters,footer,#library,#reference{display:none}
+  body{background:#fff}
+  .session{display:block!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="plate lg" style="--pc:var(--blue)"></span>
+    <h1 id="brandTitle">Two-person gym companion</h1>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button id="langEN" aria-pressed="true" onclick="setLang('en')">EN</button>
+    <button id="langVI" aria-pressed="false" onclick="setLang('vi')">VI</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ DECISION ENGINE ============ -->
+<section id="today">
+  <div class="eyebrow" id="ey1">Session builder</div>
+  <h2 class="sec" id="h_engine">What are we training today?</h2>
+  <p class="lead" id="p_engine">Answer six quick questions. The engine picks the right session and adapts every exercise to your knees, energy and time.</p>
+
+  <div class="engine">
+    <div class="q">
+      <label class="qt" id="q_who">Who is training? <span class="hint" id="q_who_h">"Him" adds the flat-feet drills</span></label>
+      <div class="seg" id="segWho"></div>
+    </div>
+    <div class="q">
+      <label class="qt" id="q_str">Strength sessions done this week</label>
+      <div class="seg" id="segStr"></div>
+    </div>
+    <div class="q">
+      <label class="qt" id="q_car">Cardio sessions done this week</label>
+      <div class="seg" id="segCar"></div>
+    </div>
+    <div class="q">
+      <label class="qt" id="q_en">Energy today</label>
+      <div class="seg" id="segEn"></div>
+    </div>
+    <div class="q">
+      <label class="qt" id="q_knee">Knees today</label>
+      <div class="seg" id="segKnee"></div>
+    </div>
+    <div class="q">
+      <label class="qt" id="q_time">Time available</label>
+      <div class="seg" id="segTime"></div>
+    </div>
+    <div class="q">
+      <label class="qt" id="q_type">Session <span class="hint" id="q_type_h">leave on Auto unless you want to choose</span></label>
+      <div class="seg" id="segType"></div>
+    </div>
+    <button class="build" id="btnBuild" onclick="buildSession()">Build today's session</button>
+  </div>
+
+  <div class="session" id="sessionWrap">
+    <div class="scard" id="sessionCard"></div>
+  </div>
+</section>
+
+<!-- ============ LIBRARY ============ -->
+<section id="library">
+  <div class="eyebrow" id="ey2">Exercise library</div>
+  <h2 class="sec" id="h_lib">Every exercise, explained</h2>
+  <p class="lead" id="p_lib">Tap any exercise for setup, step-by-step form, knee-safety notes and the mistakes to avoid. Plate colour = category.</p>
+  <div class="filters" id="filters"></div>
+  <div class="lib" id="libGrid"></div>
+</section>
+
+<!-- ============ REFERENCE ============ -->
+<section id="reference">
+  <div class="eyebrow" id="ey3">Reference</div>
+  <h2 class="sec" id="h_ref">Zones, knees & feet</h2>
+  <div class="refgrid">
+
+    <div class="refcard">
+      <h3 id="r_hr">Heart-rate targets</h3>
+      <div class="hrrow">
+        <label for="age" id="r_age" style="font-size:14px;color:var(--ink-soft)">Age</label>
+        <input type="range" id="age" min="20" max="75" value="40" step="1" oninput="updHR(this.value)">
+        <span class="val" id="ageOut">40</span>
+      </div>
+      <div class="hrcards">
+        <div class="hrc"><div class="l" id="r_max">Est. max heart rate</div><div class="v"><span id="hrMax">180</span> <small>bpm</small></div></div>
+        <div class="hrc"><div class="l" id="r_z2">Zone 2 · cardio days</div><div class="v"><span id="hrZ2">108–126</span> <small>bpm</small></div></div>
+        <div class="hrc"><div class="l" id="r_iv">Intervals · hard minute</div><div class="v"><span id="hrIv">144–158</span> <small>bpm</small></div></div>
+      </div>
+      <div class="hrband">
+        <div style="width:20%;background:#cfd6cd"></div>
+        <div style="width:20%;background:var(--green)"></div>
+        <div style="width:20%;background:#cfd6cd"></div>
+        <div style="width:16%;background:var(--yellow)"></div>
+        <div style="width:24%;background:#cfd6cd"></div>
+      </div>
+      <div class="hrlabels">
+        <div style="width:20%" id="b1">warm-up</div>
+        <div style="width:20%"><b id="b2">Zone 2</b></div>
+        <div style="width:20%" id="b3">steady</div>
+        <div style="width:16%"><b id="b4">intervals</b></div>
+        <div style="width:24%" id="b5">too hard</div>
+      </div>
+      <p style="font-size:13.5px;color:var(--steel);margin-top:10px" id="r_talk">Talk test: Zone 2 = full sentences possible. Intervals = only a few words.</p>
+    </div>
+
+    <div class="refcard">
+      <h3 id="r_tl">Knee traffic light</h3>
+      <div class="tl" id="tlWrap"></div>
+    </div>
+
+    <div class="refcard" style="grid-column:1/-1">
+      <h3 id="r_ft">His corner: flat feet & hips drifting back</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px" id="feetWrap"></div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer id="foot">General fitness guidance, not medical advice. With existing knee issues, get a doctor's clearance and consider one physiotherapist session to check your form.</footer>
+
+<script>
+/* ============ UI STRINGS ============ */
+const L = {
+en:{
+  brand:"Two-person gym companion",
+  ey1:"Session builder", h_engine:"What are we training today?",
+  p_engine:"Answer six quick questions. The engine picks the right session and adapts every exercise to your knees, energy and time.",
+  q_who:"Who is training?", q_who_h:"\u201cHim\u201d adds the flat-feet drills",
+  who:["Him","Her","Both"],
+  q_str:"Strength sessions done this week", q_car:"Cardio sessions done this week",
+  cnt:["0","1","2+"],
+  q_en:"Energy today", en:["Low","Normal","High"],
+  q_knee:"Knees today", knee:["Green — fine","Amber — sore","Red — pain"],
+  q_time:"Time available", time:["30 min","45 min","60 min","75 min"],
+  q_type:"Session", q_type_h:"leave on Auto unless you want to choose",
+  types:["Auto","Strength A","Strength B","Zone 2","Intervals","Recovery"],
+  build:"Build today's session",
+  why:"Why this session & what was adjusted:",
+  blocks:{warm:"Warm-up",main:"Main work",core:"Core",cool:"Cool-down"},
+  blockNo:["01","02","03","04"],
+  min:"min", rest:"Rest 60\u201390 s between sets. Lower every rep for 2\u20133 seconds.",
+  ey2:"Exercise library", h_lib:"Every exercise, explained",
+  p_lib:"Tap any exercise for setup, step-by-step form, knee-safety notes and the mistakes to avoid. Plate colour = category.",
+  cats:{all:"All",warm:"Warm-up",legs:"Legs",push:"Push",pull:"Pull",core:"Core",cardio:"Cardio",stretch:"Stretch"},
+  t_target:"Works", t_how:"How to do it", t_mist:"Common mistakes", t_knee:"Knee & joint note", t_dose:"Default dose",
+  ey3:"Reference", h_ref:"Zones, knees & feet",
+  r_hr:"Heart-rate targets", r_age:"Age", r_max:"Est. max heart rate",
+  r_z2:"Zone 2 \u00b7 cardio days", r_iv:"Intervals \u00b7 hard minute",
+  b1:"warm-up",b2:"Zone 2",b3:"steady",b4:"intervals",b5:"too hard",
+  r_talk:"Talk test: Zone 2 = full sentences possible. Intervals = only a few words.",
+  r_tl:"Knee traffic light",
+  tl:[
+    ["Green — continue","Mild discomfort (\u22643/10) that fades within a day. Keep training and progress normally."],
+    ["Amber — reduce","Pain 4\u20135/10 or morning swelling. Cut leg loads 30\u201350%, shorten range, skip step-ups next session."],
+    ["Red — stop","Sharp pain, locking, giving way, or swelling over 24 h. Stop leg loading, switch to upper body + easy spin, see a physio if it repeats."]
+  ],
+  r_ft:"His corner: flat feet & hips drifting back",
+  feet:[
+    ["Why it matters","A collapsing arch pulls the knee inward on every rep \u2014 the exact stress a weak knee hates. Hips drifting back usually means stiff ankles and hip flexors plus quiet glutes and deep abs."],
+    ["Every warm-up, add","Short foot (2\u00d78 per foot) \u00b7 Knee-to-wall ankle rocks (2\u00d710 per side) \u00b7 Lateral band walks (2\u00d710 steps each way)."],
+    ["The one cue","Arch tall, big toe down, knee tracks over the little toe \u2014 on every leg press, step-up and calf raise."],
+    ["Every cool-down, add","Half-kneeling hip flexor stretch and calf stretch, 2\u00d730 s per side. Lift in flat, stable shoes; consider arch-support insoles for cardio."]
+  ],
+  foot:"General fitness guidance, not medical advice. With existing knee issues, get a doctor's clearance and consider one physiotherapist session to check your form.",
+  sess:{
+    A:"Strength A \u2014 legs (quad-safe), push & core",
+    B:"Strength B \u2014 hips, pull & carry",
+    Z:"Zone 2 \u2014 heart & visceral fat",
+    I:"Low-impact intervals",
+    R:"Recovery \u2014 upper body & easy spin"
+  },
+  adj:{
+    auto_strength:"Strength is behind cardio this week \u2192 lifting day.",
+    auto_cardio:"Cardio is behind strength this week \u2192 cardio day.",
+    auto_done:"Weekly targets already met \u2192 optional easy volume.",
+    red:"Red knees \u2192 all leg loading removed. Upper body, core and very easy spinning only. If red repeats twice, book a physio.",
+    amber:"Amber knees \u2192 leg loads cut 30\u201350%, top-half range, step-ups removed.",
+    lowen:"Low energy \u2192 one set fewer per exercise; leave 3 reps in the tank.",
+    lowiv:"Low energy \u2192 intervals swapped for gentle Zone 2.",
+    highen:"High energy \u2192 one extra set on the first two lifts.",
+    t30:"30 min \u2192 2 working sets, accessories trimmed, no finisher cardio.",
+    t45:"45 min \u2192 last accessory and finisher trimmed.",
+    t75:"75 min \u2192 optional extra 10 min Zone 2 added at the end.",
+    him:"Flat-feet drills and cues added for him.",
+    ivon:"Intervals: start at 4\u20136 rounds, add one per week."
+  },
+  chips:{cut:"\u221230\u201350% load, top-half range",foot:"arch tall \u00b7 big toe down",plus:"+1 set",easy:"very easy pace"}
+},
+vi:{
+  brand:"B\u1ea1n \u0111\u1ed3ng h\u00e0nh ph\u00f2ng gym cho hai ng\u01b0\u1eddi",
+  ey1:"T\u1ea1o bu\u1ed5i t\u1eadp", h_engine:"H\u00f4m nay t\u1eadp g\u00ec?",
+  p_engine:"Tr\u1ea3 l\u1eddi s\u00e1u c\u00e2u h\u1ecfi nhanh. C\u1ed7 m\u00e1y s\u1ebd ch\u1ecdn bu\u1ed5i t\u1eadp ph\u00f9 h\u1ee3p v\u00e0 \u0111i\u1ec1u ch\u1ec9nh t\u1eebng b\u00e0i theo \u0111\u1ea7u g\u1ed1i, n\u0103ng l\u01b0\u1ee3ng v\u00e0 th\u1eddi gian c\u1ee7a b\u1ea1n.",
+  q_who:"Ai t\u1eadp h\u00f4m nay?", q_who_h:"\u201cAnh\u201d s\u1ebd th\u00eam b\u00e0i cho b\u00e0n ch\u00e2n b\u1eb9t",
+  who:["Anh","Ch\u1ecb","C\u1ea3 hai"],
+  q_str:"S\u1ed1 bu\u1ed5i t\u1ea1 \u0111\u00e3 t\u1eadp tu\u1ea7n n\u00e0y", q_car:"S\u1ed1 bu\u1ed5i cardio \u0111\u00e3 t\u1eadp tu\u1ea7n n\u00e0y",
+  cnt:["0","1","2+"],
+  q_en:"N\u0103ng l\u01b0\u1ee3ng h\u00f4m nay", en:["Th\u1ea5p","B\u00ecnh th\u01b0\u1eddng","Cao"],
+  q_knee:"\u0110\u1ea7u g\u1ed1i h\u00f4m nay", knee:["Xanh \u2014 \u1ed5n","V\u00e0ng \u2014 h\u01a1i \u0111au","\u0110\u1ecf \u2014 \u0111au"],
+  q_time:"Th\u1eddi gian c\u00f3", time:["30 ph\u00fat","45 ph\u00fat","60 ph\u00fat","75 ph\u00fat"],
+  q_type:"Lo\u1ea1i bu\u1ed5i t\u1eadp", q_type_h:"\u0111\u1ec3 Auto tr\u1eeb khi mu\u1ed1n t\u1ef1 ch\u1ecdn",
+  types:["Auto","T\u1ea1 A","T\u1ea1 B","Zone 2","Interval","Ph\u1ee5c h\u1ed3i"],
+  build:"T\u1ea1o bu\u1ed5i t\u1eadp h\u00f4m nay",
+  why:"V\u00ec sao ch\u1ecdn bu\u1ed5i n\u00e0y & \u0111\u00e3 \u0111i\u1ec1u ch\u1ec9nh g\u00ec:",
+  blocks:{warm:"Kh\u1edfi \u0111\u1ed9ng",main:"Ph\u1ea7n ch\u00ednh",core:"C\u01a1 l\u00f5i",cool:"Th\u1ea3 l\u1ecfng"},
+  blockNo:["01","02","03","04"],
+  min:"ph\u00fat", rest:"Ngh\u1ec9 60\u201390 gi\u00e2y gi\u1eefa c\u00e1c hi\u1ec7p. H\u1ea1 t\u1ea1 ch\u1eadm 2\u20133 gi\u00e2y m\u1ed7i l\u1ea7n l\u1eb7p.",
+  ey2:"Th\u01b0 vi\u1ec7n b\u00e0i t\u1eadp", h_lib:"Gi\u1ea3i th\u00edch chi ti\u1ebft t\u1eebng b\u00e0i",
+  p_lib:"Ch\u1ea1m v\u00e0o b\u00e0i t\u1eadp \u0111\u1ec3 xem c\u00e1ch chu\u1ea9n b\u1ecb, k\u1ef9 thu\u1eadt t\u1eebng b\u01b0\u1edbc, l\u01b0u \u00fd cho \u0111\u1ea7u g\u1ed1i v\u00e0 c\u00e1c l\u1ed7i th\u01b0\u1eddng g\u1eb7p. M\u00e0u \u0111\u0129a t\u1ea1 = nh\u00f3m b\u00e0i.",
+  cats:{all:"T\u1ea5t c\u1ea3",warm:"Kh\u1edfi \u0111\u1ed9ng",legs:"Ch\u00e2n",push:"\u0110\u1ea9y",pull:"K\u00e9o",core:"C\u01a1 l\u00f5i",cardio:"Cardio",stretch:"Gi\u00e3n c\u01a1"},
+  t_target:"T\u00e1c \u0111\u1ed9ng", t_how:"C\u00e1ch th\u1ef1c hi\u1ec7n", t_mist:"L\u1ed7i th\u01b0\u1eddng g\u1eb7p", t_knee:"L\u01b0u \u00fd \u0111\u1ea7u g\u1ed1i & kh\u1edbp", t_dose:"Li\u1ec1u m\u1eb7c \u0111\u1ecbnh",
+  ey3:"Tra c\u1ee9u", h_ref:"Nh\u1ecbp tim, \u0111\u1ea7u g\u1ed1i & b\u00e0n ch\u00e2n",
+  r_hr:"M\u1ee5c ti\u00eau nh\u1ecbp tim", r_age:"Tu\u1ed5i", r_max:"Nh\u1ecbp tim t\u1ed1i \u0111a (\u01b0\u1edbc t\u00ednh)",
+  r_z2:"Zone 2 \u00b7 ng\u00e0y cardio", r_iv:"Interval \u00b7 ph\u00fat g\u1eafng s\u1ee9c",
+  b1:"kh\u1edfi \u0111\u1ed9ng",b2:"Zone 2",b3:"\u1ed5n \u0111\u1ecbnh",b4:"interval",b5:"qu\u00e1 s\u1ee9c",
+  r_talk:"Ki\u1ec3m tra b\u1eb1ng n\u00f3i: Zone 2 = n\u00f3i \u0111\u01b0\u1ee3c c\u1ea3 c\u00e2u. Interval = ch\u1ec9 n\u00f3i \u0111\u01b0\u1ee3c v\u00e0i t\u1eeb.",
+  r_tl:"\u0110\u00e8n giao th\u00f4ng \u0111\u1ea7u g\u1ed1i",
+  tl:[
+    ["Xanh \u2014 ti\u1ebfp t\u1ee5c","Kh\u00f3 ch\u1ecbu nh\u1eb9 (\u22643/10) v\u00e0 h\u1ebft trong m\u1ed9t ng\u00e0y. C\u1ee9 t\u1eadp v\u00e0 t\u0103ng d\u1ea7n b\u00ecnh th\u01b0\u1eddng."],
+    ["V\u00e0ng \u2014 gi\u1ea3m t\u1ea3i","\u0110au 4\u20135/10 ho\u1eb7c s\u01b0ng v\u00e0o s\u00e1ng h\u00f4m sau. Gi\u1ea3m t\u1ea3i ch\u00e2n 30\u201350%, thu h\u1eb9p bi\u00ean \u0111\u1ed9, b\u1ecf b\u00e0i b\u01b0\u1edbc b\u1ee5c \u1edf bu\u1ed5i k\u1ebf."],
+    ["\u0110\u1ecf \u2014 d\u1eebng l\u1ea1i","\u0110au nh\u00f3i, k\u1eb9t kh\u1edbp, kh\u1ee5yu g\u1ed1i ho\u1eb7c s\u01b0ng qu\u00e1 24 gi\u1edd. Ng\u1eebng t\u1ea3i ch\u00e2n, chuy\u1ec3n sang th\u00e2n tr\u00ean + \u0111\u1ea1p xe nh\u1eb9; n\u1ebfu l\u1eb7p l\u1ea1i h\u00e3y g\u1eb7p chuy\u00ean gia v\u1eadt l\u00fd tr\u1ecb li\u1ec7u."]
+  ],
+  r_ft:"G\u00f3c c\u1ee7a anh: b\u00e0n ch\u00e2n b\u1eb9t & h\u00f4ng ng\u1ea3 sau",
+  feet:[
+    ["V\u00ec sao quan tr\u1ecdng","V\u00f2m ch\u00e2n s\u1eadp k\u00e9o \u0111\u1ea7u g\u1ed1i \u0111\u1ed5 v\u00e0o trong \u1edf m\u1ecdi l\u1ea7n l\u1eb7p \u2014 \u0111\u00fang ki\u1ec3u \u00e1p l\u1ef1c m\u00e0 \u0111\u1ea7u g\u1ed1i y\u1ebfu s\u1ee3 nh\u1ea5t. H\u00f4ng ng\u1ea3 sau th\u01b0\u1eddng do c\u1ed5 ch\u00e2n v\u00e0 c\u01a1 g\u1eadp h\u00f4ng c\u1ee9ng, c\u1ed9ng v\u1edbi m\u00f4ng v\u00e0 c\u01a1 b\u1ee5ng s\u00e2u ch\u01b0a l\u00e0m vi\u1ec7c \u0111\u1ee7."],
+    ["Th\u00eam v\u00e0o m\u1ed7i l\u1ea7n kh\u1edfi \u0111\u1ed9ng","Short foot (2\u00d78 m\u1ed7i ch\u00e2n) \u00b7 \u00c9p g\u1ed1i ch\u1ea1m t\u01b0\u1eddng (2\u00d710 m\u1ed7i b\u00ean) \u00b7 \u0110i ngang v\u1edbi d\u00e2y kh\u00e1ng l\u1ef1c (2\u00d710 b\u01b0\u1edbc m\u1ed7i h\u01b0\u1edbng)."],
+    ["Kh\u1ea9u quy\u1ebft duy nh\u1ea5t","Gi\u1eef v\u00f2m ch\u00e2n cao, ng\u00f3n c\u00e1i \u1ea5n xu\u1ed1ng, \u0111\u1ea7u g\u1ed1i h\u01b0\u1edbng theo ng\u00f3n \u00fat \u2014 \u00e1p d\u1ee5ng cho m\u1ecdi b\u00e0i \u0111\u1ea1p \u0111\u00f9i, b\u01b0\u1edbc b\u1ee5c v\u00e0 nh\u00f3n b\u1eafp ch\u00e2n."],
+    ["Th\u00eam v\u00e0o m\u1ed7i l\u1ea7n th\u1ea3 l\u1ecfng","Gi\u00e3n c\u01a1 g\u1eadp h\u00f4ng t\u01b0 th\u1ebf qu\u1ef3 v\u00e0 gi\u00e3n b\u1eafp ch\u00e2n, 2\u00d730 gi\u00e2y m\u1ed7i b\u00ean. T\u1eadp t\u1ea1 v\u1edbi gi\u00e0y \u0111\u1ebf ph\u1eb3ng, ch\u1eafc; c\u00e2n nh\u1eafc l\u00f3t gi\u00e0y n\u00e2ng v\u00f2m khi t\u1eadp cardio."]
+  ],
+  foot:"\u0110\u00e2y l\u00e0 h\u01b0\u1edbng d\u1eabn th\u1ec3 h\u00ecnh chung, kh\u00f4ng ph\u1ea3i t\u01b0 v\u1ea5n y khoa. V\u1edbi v\u1ea5n \u0111\u1ec1 \u0111\u1ea7u g\u1ed1i s\u1eb5n c\u00f3, h\u00e3y h\u1ecfi \u00fd ki\u1ebfn b\u00e1c s\u0129 v\u00e0 c\u00e2n nh\u1eafc m\u1ed9t bu\u1ed5i v\u1edbi chuy\u00ean gia v\u1eadt l\u00fd tr\u1ecb li\u1ec7u \u0111\u1ec3 ki\u1ec3m tra t\u01b0 th\u1ebf.",
+  sess:{
+    A:"T\u1ea1 A \u2014 ch\u00e2n (an to\u00e0n g\u1ed1i), \u0111\u1ea9y & c\u01a1 l\u00f5i",
+    B:"T\u1ea1 B \u2014 h\u00f4ng, k\u00e9o & x\u00e1ch t\u1ea1",
+    Z:"Zone 2 \u2014 tim m\u1ea1ch & m\u1ee1 n\u1ed9i t\u1ea1ng",
+    I:"Interval \u00edt ch\u1ea5n \u0111\u1ed9ng",
+    R:"Ph\u1ee5c h\u1ed3i \u2014 th\u00e2n tr\u00ean & \u0111\u1ea1p nh\u1eb9"
+  },
+  adj:{
+    auto_strength:"Tu\u1ea7n n\u00e0y t\u1ea1 \u0111ang \u00edt h\u01a1n cardio \u2192 ng\u00e0y t\u1eadp t\u1ea1.",
+    auto_cardio:"Tu\u1ea7n n\u00e0y cardio \u0111ang \u00edt h\u01a1n t\u1ea1 \u2192 ng\u00e0y cardio.",
+    auto_done:"\u0110\u00e3 \u0111\u1ee7 ch\u1ec9 ti\u00eau tu\u1ea7n \u2192 bu\u1ed5i nh\u1eb9 t\u00f9y ch\u1ecdn.",
+    red:"G\u1ed1i \u0111\u1ecf \u2192 b\u1ecf to\u00e0n b\u1ed9 t\u1ea3i l\u00ean ch\u00e2n. Ch\u1ec9 t\u1eadp th\u00e2n tr\u00ean, c\u01a1 l\u00f5i v\u00e0 \u0111\u1ea1p xe r\u1ea5t nh\u1eb9. N\u1ebfu \u0111\u1ecf l\u1eb7p l\u1ea1i 2 l\u1ea7n, h\u00e3y \u0111\u1eb7t l\u1ecbch v\u1eadt l\u00fd tr\u1ecb li\u1ec7u.",
+    amber:"G\u1ed1i v\u00e0ng \u2192 gi\u1ea3m t\u1ea3i ch\u00e2n 30\u201350%, ch\u1ec9 t\u1eadp n\u1eeda bi\u00ean \u0111\u1ed9 tr\u00ean, b\u1ecf b\u00e0i b\u01b0\u1edbc b\u1ee5c.",
+    lowen:"N\u0103ng l\u01b0\u1ee3ng th\u1ea5p \u2192 gi\u1ea3m m\u1ed7i b\u00e0i m\u1ed9t hi\u1ec7p; lu\u00f4n ch\u1eeba s\u1ee9c 3 l\u1ea7n l\u1eb7p.",
+    lowiv:"N\u0103ng l\u01b0\u1ee3ng th\u1ea5p \u2192 \u0111\u1ed5i interval th\u00e0nh Zone 2 nh\u1eb9 nh\u00e0ng.",
+    highen:"N\u0103ng l\u01b0\u1ee3ng cao \u2192 th\u00eam m\u1ed9t hi\u1ec7p cho hai b\u00e0i \u0111\u1ea7u.",
+    t30:"30 ph\u00fat \u2192 2 hi\u1ec7p m\u1ed7i b\u00e0i, l\u01b0\u1ee3c b\u1edbt b\u00e0i ph\u1ee5, kh\u00f4ng cardio cu\u1ed1i bu\u1ed5i.",
+    t45:"45 ph\u00fat \u2192 b\u1ecf b\u00e0i ph\u1ee5 cu\u1ed1i v\u00e0 cardio cu\u1ed1i bu\u1ed5i.",
+    t75:"75 ph\u00fat \u2192 th\u00eam 10 ph\u00fat Zone 2 t\u00f9y ch\u1ecdn cu\u1ed1i bu\u1ed5i.",
+    him:"\u0110\u00e3 th\u00eam b\u00e0i v\u00e0 kh\u1ea9u quy\u1ebft cho b\u00e0n ch\u00e2n b\u1eb9t c\u1ee7a anh.",
+    ivon:"Interval: b\u1eaft \u0111\u1ea7u 4\u20136 v\u00f2ng, m\u1ed7i tu\u1ea7n th\u00eam m\u1ed9t v\u00f2ng."
+  },
+  chips:{cut:"\u221230\u201350% t\u1ea3i, n\u1eeda bi\u00ean \u0111\u1ed9 tr\u00ean",foot:"v\u00f2m cao \u00b7 ng\u00f3n c\u00e1i \u1ea5n xu\u1ed1ng",plus:"+1 hi\u1ec7p",easy:"\u0111\u1ea1p r\u1ea5t nh\u1eb9"}
+}
+};
+
+/* ============ CATEGORIES ============ */
+const CATS = {
+  warm:{c:"var(--green)"}, legs:{c:"var(--blue)"}, push:{c:"var(--purple)"}, pull:{c:"var(--purple)"},
+  core:{c:"var(--teal)"}, cardio:{c:"var(--yellow)"}, stretch:{c:"var(--steel)"}
+};
+
+/* ============ EXERCISE DATABASE ============ */
+const EX = {
+
+bike_easy:{cat:"warm",
+ name:{en:"Easy bike or elliptical",vi:"\u0110\u1ea1p xe ho\u1eb7c elliptical nh\u1eb9"},
+ target:{en:"Whole body; warms and lubricates the knee joints",vi:"To\u00e0n th\u00e2n; l\u00e0m n\u00f3ng v\u00e0 b\u00f4i tr\u01a1n kh\u1edbp g\u1ed1i"},
+ how:{en:["Set light resistance \u2014 effort 3/10, you can chat easily.","Bike: seat height so the knee keeps a slight bend at the bottom of the stroke.","Pedal or glide smoothly for 8\u201310 minutes.","Finish with slightly faster legs for the last minute."],
+      vi:["Ch\u1ecdn kh\u00e1ng l\u1ef1c nh\u1eb9 \u2014 g\u1eafng s\u1ee9c 3/10, v\u1eabn n\u00f3i chuy\u1ec7n tho\u1ea3i m\u00e1i.","Xe \u0111\u1ea1p: ch\u1ec9nh y\u00ean sao cho g\u1ed1i c\u00f2n h\u01a1i cong \u1edf \u0111i\u1ec3m th\u1ea5p nh\u1ea5t.","\u0110\u1ea1p ho\u1eb7c tr\u01b0\u1ee3t \u0111\u1ec1u trong 8\u201310 ph\u00fat.","Ph\u00fat cu\u1ed1i \u0111\u1ea1p nhanh h\u01a1n m\u1ed9t ch\u00fat."]},
+ knee:{en:"Never lift with cold knees \u2014 this comes first, every session, no exceptions.",vi:"Tuy\u1ec7t \u0111\u1ed1i kh\u00f4ng t\u1eadp t\u1ea1 khi g\u1ed1i c\u00f2n l\u1ea1nh \u2014 lu\u00f4n l\u00e0m b\u00e0i n\u00e0y \u0111\u1ea7u ti\u00ean."},
+ mist:{en:["Skipping it when in a hurry","Resistance too high, turning warm-up into a workout"],vi:["B\u1ecf qua khi v\u1ed9i","\u0110\u1ec3 kh\u00e1ng l\u1ef1c qu\u00e1 n\u1eb7ng, bi\u1ebfn kh\u1edfi \u0111\u1ed9ng th\u00e0nh bu\u1ed5i t\u1eadp"]},
+ dose:{en:"8\u201310 min",vi:"8\u201310 ph\u00fat"}},
+
+glute_bridge_w:{cat:"warm",
+ name:{en:"Bodyweight glute bridge",vi:"C\u1ea7u m\u00f4ng kh\u00f4ng t\u1ea1"},
+ target:{en:"Glutes, hamstrings; wakes up the hip muscles that protect knees",vi:"M\u00f4ng, \u0111\u00f9i sau; \u0111\u00e1nh th\u1ee9c nh\u00f3m c\u01a1 h\u00f4ng b\u1ea3o v\u1ec7 g\u1ed1i"},
+ how:{en:["Lie on your back, knees bent, feet flat hip-width apart.","Push through the heels and lift the hips until body forms a straight line shoulder-to-knee.","Squeeze the glutes hard for 2 seconds at the top.","Lower slowly and repeat."],
+      vi:["N\u1eb1m ng\u1eeda, g\u1eadp g\u1ed1i, b\u00e0n ch\u00e2n \u0111\u1eb7t ph\u1eb3ng r\u1ed9ng b\u1eb1ng h\u00f4ng.","\u0110\u1ea1p qua g\u00f3t ch\u00e2n, n\u00e2ng h\u00f4ng \u0111\u1ebfn khi vai\u2013h\u00f4ng\u2013g\u1ed1i th\u1eb3ng h\u00e0ng.","Si\u1ebft ch\u1eb7t m\u00f4ng 2 gi\u00e2y \u1edf \u0111i\u1ec3m cao nh\u1ea5t.","H\u1ea1 xu\u1ed1ng ch\u1eadm v\u00e0 l\u1eb7p l\u1ea1i."]},
+ knee:{en:"Zero knee stress \u2014 safe on any knee day.",vi:"Kh\u00f4ng g\u00e2y \u00e1p l\u1ef1c l\u00ean g\u1ed1i \u2014 an to\u00e0n m\u1ecdi ng\u00e0y."},
+ mist:{en:["Arching the lower back instead of squeezing glutes","Pushing through toes instead of heels"],vi:["\u01af\u1ee1n th\u1eaft l\u01b0ng thay v\u00ec si\u1ebft m\u00f4ng","\u0110\u1ea1p b\u1eb1ng m\u0169i ch\u00e2n thay v\u00ec g\u00f3t"]},
+ dose:{en:"2 \u00d7 12",vi:"2 \u00d7 12"}},
+
+hip_abd_stand:{cat:"warm",
+ name:{en:"Standing hip abduction",vi:"D\u1ea1ng h\u00f4ng \u0111\u1ee9ng"},
+ target:{en:"Glute medius \u2014 the muscle that stops knees caving inward",vi:"C\u01a1 m\u00f4ng nh\u1ee1 \u2014 c\u01a1 ng\u0103n \u0111\u1ea7u g\u1ed1i \u0111\u1ed5 v\u00e0o trong"},
+ how:{en:["Hold a machine or rail for balance, stand tall.","Lift one leg straight out to the side, foot pointing forward.","Go only as far as you can without leaning your torso.","Lower with control; keep hips level throughout."],
+      vi:["V\u1ecbn tay v\u00e0o m\u00e1y ho\u1eb7c thanh \u0111\u1ec3 gi\u1eef th\u0103ng b\u1eb1ng, \u0111\u1ee9ng th\u1eb3ng.","\u0110\u01b0a m\u1ed9t ch\u00e2n th\u1eb3ng sang ngang, m\u0169i ch\u00e2n h\u01b0\u1edbng tr\u01b0\u1edbc.","Ch\u1ec9 \u0111\u01b0a xa \u0111\u1ebfn m\u1ee9c th\u00e2n ng\u01b0\u1eddi kh\u00f4ng b\u1ecb nghi\u00eang.","H\u1ea1 xu\u1ed1ng c\u00f3 ki\u1ec3m so\u00e1t; gi\u1eef h\u00f4ng c\u00e2n b\u1eb1ng."]},
+ knee:{en:"Strengthening this muscle is directly linked to less knee pain.",vi:"C\u01a1 n\u00e0y kh\u1ecfe l\u00ean g\u1eafn li\u1ec1n v\u1edbi vi\u1ec7c gi\u1ea3m \u0111au g\u1ed1i."},
+ mist:{en:["Leaning sideways to lift higher","Letting the toe rotate up toward the ceiling"],vi:["Nghi\u00eang ng\u01b0\u1eddi \u0111\u1ec3 \u0111\u01b0a ch\u00e2n cao h\u01a1n","\u0110\u1ec3 m\u0169i ch\u00e2n xoay l\u00ean tr\u1ea7n"]},
+ dose:{en:"2 \u00d7 10 per side",vi:"2 \u00d7 10 m\u1ed7i b\u00ean"}},
+
+leg_ext_light:{cat:"warm",
+ name:{en:"Light leg extension \u2014 top half only",vi:"Du\u1ed7i g\u1ed1i nh\u1eb9 \u2014 ch\u1ec9 n\u1eeda tr\u00ean"},
+ target:{en:"Quadriceps \u2014 gentle wake-up before loading",vi:"C\u01a1 \u0111\u00f9i tr\u01b0\u1edbc \u2014 kh\u1edfi \u0111\u1ed9ng nh\u1eb9 tr\u01b0\u1edbc khi ch\u1ecbu t\u1ea3i"},
+ how:{en:["Use no weight or the lightest pin on the leg extension machine.","Start from about half-bent knees, not fully bent.","Straighten the legs fully, pause 1 second, lower to half-bent.","Keep it smooth \u2014 this is a warm-up, not a work set."],
+      vi:["Kh\u00f4ng g\u1eafn t\u1ea1 ho\u1eb7c ch\u1ecdn m\u1ee9c nh\u1eb9 nh\u1ea5t tr\u00ean m\u00e1y du\u1ed7i g\u1ed1i.","B\u1eaft \u0111\u1ea7u t\u1eeb v\u1ecb tr\u00ed g\u1ed1i g\u1eadp m\u1ed9t n\u1eeda, kh\u00f4ng g\u1eadp h\u1ebft.","Du\u1ed7i th\u1eb3ng ch\u00e2n, gi\u1eef 1 gi\u00e2y, h\u1ea1 v\u1ec1 v\u1ecb tr\u00ed n\u1eeda g\u1eadp.","L\u00e0m m\u01b0\u1ee3t m\u00e0 \u2014 \u0111\u00e2y l\u00e0 kh\u1edfi \u0111\u1ed9ng, kh\u00f4ng ph\u1ea3i hi\u1ec7p ch\u00ednh."]},
+ knee:{en:"Heavy full-range leg extensions stress the kneecap \u2014 keep this light and top-half only.",vi:"Du\u1ed7i g\u1ed1i n\u1eb7ng h\u1ebft bi\u00ean \u0111\u1ed9 g\u00e2y \u00e1p l\u1ef1c l\u00ean x\u01b0\u01a1ng b\u00e1nh ch\u00e8 \u2014 ch\u1ec9 t\u1eadp nh\u1eb9 v\u00e0 n\u1eeda tr\u00ean."},
+ mist:{en:["Adding real weight","Kicking fast with momentum"],vi:["G\u1eafn t\u1ea1 n\u1eb7ng","\u0110\u00e1 nhanh theo qu\u00e1n t\u00ednh"]},
+ dose:{en:"2 \u00d7 12",vi:"2 \u00d7 12"}},
+
+box_squat_w:{cat:"warm",
+ name:{en:"Partial squat to bench",vi:"Squat m\u1ed9t ph\u1ea7n xu\u1ed1ng gh\u1ebf"},
+ target:{en:"Quads, glutes; rehearses the safe squat pattern",vi:"\u0110\u00f9i tr\u01b0\u1edbc, m\u00f4ng; \u00f4n l\u1ea1i m\u1eabu squat an to\u00e0n"},
+ how:{en:["Stand in front of a bench, feet shoulder-width, toes slightly out.","Sit back with the hips \u2014 like reaching for a chair behind you.","Lightly tap the bench with your glutes; do not fully sit.","Drive up through the heels; knees track over the toes."],
+      vi:["\u0110\u1ee9ng tr\u01b0\u1edbc gh\u1ebf, ch\u00e2n r\u1ed9ng b\u1eb1ng vai, m\u0169i ch\u00e2n h\u01a1i xoay ra.","\u0110\u1ea9y h\u00f4ng ra sau \u2014 nh\u01b0 \u0111ang v\u1edbi t\u1edbi chi\u1ebfc gh\u1ebf ph\u00eda sau.","Ch\u1ea1m nh\u1eb9 m\u00f4ng v\u00e0o gh\u1ebf; kh\u00f4ng ng\u1ed3i h\u1eb3n xu\u1ed1ng.","\u0110\u1ee9ng l\u00ean b\u1eb1ng l\u1ef1c g\u00f3t ch\u00e2n; g\u1ed1i h\u01b0\u1edbng theo m\u0169i ch\u00e2n."]},
+ knee:{en:"The bench limits depth so knees never bend past a safe range.",vi:"Chi\u1ebfc gh\u1ebf gi\u1edbi h\u1ea1n \u0111\u1ed9 s\u00e2u n\u00ean g\u1ed1i kh\u00f4ng bao gi\u1edd g\u1eadp qu\u00e1 m\u1ee9c an to\u00e0n."},
+ mist:{en:["Knees caving inward","Dropping fast and bouncing off the bench"],vi:["G\u1ed1i \u0111\u1ed5 v\u00e0o trong","H\u1ea1 nhanh v\u00e0 b\u1eadt n\u1ea3y kh\u1ecfi gh\u1ebf"]},
+ dose:{en:"2 \u00d7 8",vi:"2 \u00d7 8"}},
+
+short_foot:{cat:"warm",
+ name:{en:"Short foot / arch doming",vi:"Short foot \u2014 n\u00e2ng v\u00f2m b\u00e0n ch\u00e2n"},
+ target:{en:"Deep foot muscles that hold the arch up (flat feet)",vi:"C\u01a1 s\u00e2u b\u00e0n ch\u00e2n gi\u1eef v\u00f2m (cho b\u00e0n ch\u00e2n b\u1eb9t)"},
+ how:{en:["Stand barefoot or in socks, weight even on both feet.","Without curling the toes, gently pull the ball of the foot toward the heel.","Feel the arch lift and \u201cshorten\u201d the foot; big toe stays pressed down.","Hold 5 seconds, relax, repeat."],
+      vi:["\u0110\u1ee9ng ch\u00e2n tr\u1ea7n ho\u1eb7c \u0111i t\u1ea5t, tr\u1ecdng l\u01b0\u1ee3ng chia \u0111\u1ec1u hai ch\u00e2n.","Kh\u00f4ng qu\u1eafp ng\u00f3n, nh\u1eb9 nh\u00e0ng k\u00e9o ph\u1ea7n \u1ee9c b\u00e0n ch\u00e2n v\u1ec1 ph\u00eda g\u00f3t.","C\u1ea3m nh\u1eadn v\u00f2m ch\u00e2n nh\u1ea5c l\u00ean, b\u00e0n ch\u00e2n \u201cng\u1eafn l\u1ea1i\u201d; ng\u00f3n c\u00e1i v\u1eabn \u1ea5n xu\u1ed1ng.","Gi\u1eef 5 gi\u00e2y, th\u1ea3 l\u1ecfng, l\u1eb7p l\u1ea1i."]},
+ knee:{en:"The foundation drill for flat feet \u2014 a lifted arch keeps the knee tracking straight.",vi:"B\u00e0i n\u1ec1n t\u1ea3ng cho ch\u00e2n b\u1eb9t \u2014 v\u00f2m ch\u00e2n cao gi\u00fap g\u1ed1i \u0111i \u0111\u00fang h\u01b0\u1edbng."},
+ mist:{en:["Curling or gripping with the toes","Rolling the whole foot outward"],vi:["Qu\u1eafp ho\u1eb7c b\u1ea5u ng\u00f3n ch\u00e2n","L\u1eadt c\u1ea3 b\u00e0n ch\u00e2n ra ngo\u00e0i"]},
+ dose:{en:"2 \u00d7 8 per foot, 5 s holds",vi:"2 \u00d7 8 m\u1ed7i ch\u00e2n, gi\u1eef 5 gi\u00e2y"}},
+
+knee_wall:{cat:"warm",
+ name:{en:"Knee-to-wall ankle rocks",vi:"\u00c9p g\u1ed1i ch\u1ea1m t\u01b0\u1eddng (c\u1ed5 ch\u00e2n)"},
+ target:{en:"Ankle dorsiflexion \u2014 stiff ankles make hips shoot back",vi:"\u0110\u1ed9 g\u1eadp c\u1ed5 ch\u00e2n \u2014 c\u1ed5 ch\u00e2n c\u1ee9ng khi\u1ebfn h\u00f4ng b\u1eadt ra sau"},
+ how:{en:["Face a wall, toes about 10 cm away.","Keeping the heel firmly down, drive the knee straight toward the wall.","Touch (or reach toward) the wall, return, repeat rhythmically.","Track progress: move the foot back 1 cm when 10 easy touches succeed."],
+      vi:["\u0110\u1ee9ng \u0111\u1ed1i di\u1ec7n t\u01b0\u1eddng, m\u0169i ch\u00e2n c\u00e1ch t\u01b0\u1eddng kho\u1ea3ng 10 cm.","Gi\u1eef g\u00f3t ch\u1eafc tr\u00ean s\u00e0n, \u0111\u1ea9y g\u1ed1i th\u1eb3ng v\u1ec1 ph\u00eda t\u01b0\u1eddng.","Ch\u1ea1m (ho\u1eb7c v\u01b0\u01a1n t\u1edbi) t\u01b0\u1eddng, quay v\u1ec1, l\u1eb7p l\u1ea1i nh\u1ecbp nh\u00e0ng.","Theo d\u00f5i ti\u1ebfn b\u1ed9: l\u00f9i ch\u00e2n 1 cm khi ch\u1ea1m d\u1ec5 10 l\u1ea7n."]},
+ knee:{en:"More ankle bend = less hips-shooting-back in squats and better leg press depth.",vi:"C\u1ed5 ch\u00e2n g\u1eadp t\u1ed1t = h\u00f4ng b\u1edbt b\u1eadt ra sau khi squat v\u00e0 \u0111\u1ea1p \u0111\u00f9i s\u00e2u h\u01a1n."},
+ mist:{en:["Heel lifting off the floor","Knee diving inward instead of straight ahead"],vi:["G\u00f3t ch\u00e2n nh\u1ea5c kh\u1ecfi s\u00e0n","G\u1ed1i \u0111\u1ed5 v\u00e0o trong thay v\u00ec \u0111i th\u1eb3ng"]},
+ dose:{en:"2 \u00d7 10 per side",vi:"2 \u00d7 10 m\u1ed7i b\u00ean"}},
+
+band_walk:{cat:"warm",
+ name:{en:"Lateral mini-band walk",vi:"\u0110i ngang v\u1edbi d\u00e2y kh\u00e1ng l\u1ef1c"},
+ target:{en:"Glute medius; controls arch collapse and knee cave",vi:"C\u01a1 m\u00f4ng nh\u1ee1; ki\u1ec3m so\u00e1t v\u00f2m s\u1eadp v\u00e0 g\u1ed1i \u0111\u1ed5"},
+ how:{en:["Place a mini-band just above the knees.","Quarter-squat: hips back, chest up, knees pushed out against the band.","Step sideways with control, keeping tension \u2014 feet never touch.","Walk 10 steps one way, then back."],
+      vi:["\u0110eo d\u00e2y kh\u00e1ng l\u1ef1c ngay tr\u00ean g\u1ed1i.","Squat n\u00f4ng: h\u00f4ng ra sau, ng\u1ef1c th\u1eb3ng, g\u1ed1i \u0111\u1ea9y ra ngo\u00e0i ch\u1ed1ng l\u1ea1i d\u00e2y.","B\u01b0\u1edbc sang ngang c\u00f3 ki\u1ec3m so\u00e1t, gi\u1eef d\u00e2y c\u0103ng \u2014 hai ch\u00e2n kh\u00f4ng ch\u1ea1m nhau.","\u0110i 10 b\u01b0\u1edbc m\u1ed9t h\u01b0\u1edbng, r\u1ed3i quay l\u1ea1i."]},
+ knee:{en:"Teaches the knees to stay pushed out \u2014 the exact opposite of the flat-foot collapse.",vi:"D\u1ea1y g\u1ed1i lu\u00f4n \u0111\u1ea9y ra ngo\u00e0i \u2014 ng\u01b0\u1ee3c l\u1ea1i ho\u00e0n to\u00e0n v\u1edbi ki\u1ec3u s\u1eadp c\u1ee7a ch\u00e2n b\u1eb9t."},
+ mist:{en:["Standing too upright","Dragging the trailing foot"],vi:["\u0110\u1ee9ng qu\u00e1 th\u1eb3ng","K\u00e9o l\u00ea ch\u00e2n sau"]},
+ dose:{en:"2 \u00d7 10 steps each way",vi:"2 \u00d7 10 b\u01b0\u1edbc m\u1ed7i h\u01b0\u1edbng"}},
+
+leg_press:{cat:"legs",
+ name:{en:"Leg press \u2014 feet high & wide",vi:"\u0110\u1ea1p \u0111\u00f9i \u2014 ch\u00e2n \u0111\u1eb7t cao v\u00e0 r\u1ed9ng"},
+ target:{en:"Glutes, hamstrings, quads \u2014 with the load shifted away from the kneecap",vi:"M\u00f4ng, \u0111\u00f9i sau, \u0111\u00f9i tr\u01b0\u1edbc \u2014 chuy\u1ec3n b\u1edbt t\u1ea3i kh\u1ecfi x\u01b0\u01a1ng b\u00e1nh ch\u00e8"},
+ how:{en:["Set the seat so knees bend to about 90\u00b0 at the start \u2014 no deeper.","Place feet HIGH on the platform, shoulder-width or slightly wider.","Press through mid-foot and heel; keep the arch tall, big toe down.","Lower under control for 2\u20133 seconds, stop at 90\u00b0 knee bend.","Press up without locking the knees fully straight."],
+      vi:["Ch\u1ec9nh gh\u1ebf sao cho g\u1ed1i g\u1eadp kho\u1ea3ng 90\u00b0 \u1edf \u0111i\u1ec3m b\u1eaft \u0111\u1ea7u \u2014 kh\u00f4ng s\u00e2u h\u01a1n.","\u0110\u1eb7t b\u00e0n ch\u00e2n CAO tr\u00ean b\u00e0n \u0111\u1ea1p, r\u1ed9ng b\u1eb1ng vai ho\u1eb7c h\u01a1n m\u1ed9t ch\u00fat.","\u0110\u1ea1p qua gi\u1eefa b\u00e0n ch\u00e2n v\u00e0 g\u00f3t; gi\u1eef v\u00f2m ch\u00e2n cao, ng\u00f3n c\u00e1i \u1ea5n xu\u1ed1ng.","H\u1ea1 c\u00f3 ki\u1ec3m so\u00e1t 2\u20133 gi\u00e2y, d\u1eebng khi g\u1ed1i g\u1eadp 90\u00b0.","\u0110\u1ea1p l\u00ean nh\u01b0ng kh\u00f4ng kh\u00f3a g\u1ed1i th\u1eb3ng ho\u00e0n to\u00e0n."]},
+ knee:{en:"High foot placement shifts work to glutes and hamstrings. Never let knees cave inward or fully lock out. Start lighter than you think.",vi:"\u0110\u1eb7t ch\u00e2n cao chuy\u1ec3n l\u1ef1c sang m\u00f4ng v\u00e0 \u0111\u00f9i sau. Kh\u00f4ng \u0111\u1ec3 g\u1ed1i \u0111\u1ed5 v\u00e0o trong hay kh\u00f3a th\u1eb3ng. B\u1eaft \u0111\u1ea7u nh\u1eb9 h\u01a1n b\u1ea1n ngh\u0129."},
+ mist:{en:["Going too deep \u2014 knees past 90\u00b0 under load","Feet placed low on the platform (loads the kneecap)","Bouncing at the bottom"],vi:["Xu\u1ed1ng qu\u00e1 s\u00e2u \u2014 g\u1ed1i g\u1eadp qu\u00e1 90\u00b0 khi c\u00f3 t\u1ea3i","\u0110\u1eb7t ch\u00e2n th\u1ea5p tr\u00ean b\u00e0n \u0111\u1ea1p (d\u1ed3n t\u1ea3i l\u00ean b\u00e1nh ch\u00e8)","B\u1eadt n\u1ea3y \u1edf \u0111i\u1ec3m th\u1ea5p nh\u1ea5t"]},
+ dose:{en:"3 \u00d7 10\u201312",vi:"3 \u00d7 10\u201312"}},
+
+leg_curl:{cat:"legs",
+ name:{en:"Seated leg curl",vi:"Cu\u1ed1n ch\u00e2n sau ng\u1ed3i"},
+ target:{en:"Hamstrings \u2014 the knee's natural seatbelt",vi:"\u0110\u00f9i sau \u2014 \u201cd\u00e2y an to\u00e0n\u201d t\u1ef1 nhi\u00ean c\u1ee7a g\u1ed1i"},
+ how:{en:["Adjust the machine so the knee joint lines up with the pivot point.","Pad rests just above the heels; thighs secured.","Curl the heels down and back in a smooth arc.","Pause 1 second, then return slowly over 2\u20133 seconds."],
+      vi:["Ch\u1ec9nh m\u00e1y sao cho kh\u1edbp g\u1ed1i th\u1eb3ng h\u00e0ng v\u1edbi tr\u1ee5c xoay.","\u0110\u1ec7m t\u1ef3 ngay tr\u00ean g\u00f3t; \u0111\u00f9i \u0111\u01b0\u1ee3c c\u1ed1 \u0111\u1ecbnh.","Cu\u1ed1n g\u00f3t xu\u1ed1ng v\u00e0 ra sau theo v\u00f2ng cung m\u01b0\u1ee3t.","Gi\u1eef 1 gi\u00e2y, r\u1ed3i tr\u1ea3 v\u1ec1 ch\u1eadm trong 2\u20133 gi\u00e2y."]},
+ knee:{en:"Strong hamstrings actively stabilise the knee \u2014 full range is safe and encouraged here.",vi:"\u0110\u00f9i sau kh\u1ecfe gi\u00fap \u1ed5n \u0111\u1ecbnh g\u1ed1i \u2014 b\u00e0i n\u00e0y t\u1eadp h\u1ebft bi\u00ean \u0111\u1ed9 v\u1eabn an to\u00e0n."},
+ mist:{en:["Jerking the weight with the lower back","Letting the weight stack slam on the return"],vi:["Gi\u1eadt t\u1ea1 b\u1eb1ng th\u1eaft l\u01b0ng","Th\u1ea3 t\u1ea1 r\u01a1i t\u1ef1 do khi tr\u1ea3 v\u1ec1"]},
+ dose:{en:"3 \u00d7 10\u201312",vi:"3 \u00d7 10\u201312"}},
+
+tke:{cat:"legs",
+ name:{en:"Terminal knee extension (band/cable)",vi:"Du\u1ed7i g\u1ed1i cu\u1ed1i t\u1ea7m (d\u00e2y/c\u00e1p)"},
+ target:{en:"VMO \u2014 the inner-thigh muscle that stabilises the kneecap",vi:"C\u01a1 VMO \u2014 c\u01a1 \u0111\u00f9i trong gi\u1eef \u1ed5n \u0111\u1ecbnh x\u01b0\u01a1ng b\u00e1nh ch\u00e8"},
+ how:{en:["Loop a band (or low cable) around the back of one knee, anchored in front of you.","Step back until the band is taut; the knee starts slightly bent.","Squeeze the thigh and straighten the knee fully against the band.","Hold 2 seconds, re-bend slightly, repeat. Only the last 30\u00b0 of motion."],
+      vi:["V\u00f2ng d\u00e2y (ho\u1eb7c c\u00e1p th\u1ea5p) quanh m\u1eb7t sau m\u1ed9t b\u00ean g\u1ed1i, \u0111i\u1ec3m neo \u1edf ph\u00eda tr\u01b0\u1edbc.","L\u00f9i l\u1ea1i \u0111\u1ebfn khi d\u00e2y c\u0103ng; g\u1ed1i h\u01a1i cong l\u00fac b\u1eaft \u0111\u1ea7u.","Si\u1ebft c\u01a1 \u0111\u00f9i v\u00e0 du\u1ed7i th\u1eb3ng g\u1ed1i ho\u00e0n to\u00e0n ch\u1ed1ng l\u1ea1i d\u00e2y.","Gi\u1eef 2 gi\u00e2y, cong nh\u1eb9 l\u1ea1i, l\u1eb7p l\u1ea1i. Ch\u1ec9 30\u00b0 cu\u1ed1i c\u1ee7a chuy\u1ec3n \u0111\u1ed9ng."]},
+ knee:{en:"The single best \u201cweak knee\u201d strengthener \u2014 zero compression, pure stability work.",vi:"B\u00e0i t\u1ed1t nh\u1ea5t cho \u201cg\u1ed1i y\u1ebfu\u201d \u2014 kh\u00f4ng n\u00e9n kh\u1edbp, thu\u1ea7n t\u00fay x\u00e2y \u1ed5n \u0111\u1ecbnh."},
+ mist:{en:["Standing too close \u2014 no band tension","Rushing instead of holding the squeeze"],vi:["\u0110\u1ee9ng qu\u00e1 g\u1ea7n \u2014 d\u00e2y kh\u00f4ng c\u0103ng","L\u00e0m v\u1ed9i thay v\u00ec gi\u1eef l\u1ef1c si\u1ebft"]},
+ dose:{en:"2 \u00d7 15 per leg",vi:"2 \u00d7 15 m\u1ed7i ch\u00e2n"}},
+
+hip_thrust:{cat:"legs",
+ name:{en:"Hip thrust (barbell/machine/smith)",vi:"\u0110\u1ea9y h\u00f4ng (t\u1ea1 \u0111\u00f2n/m\u00e1y/smith)"},
+ target:{en:"Glutes \u2014 the strongest knee protectors you own",vi:"C\u01a1 m\u00f4ng \u2014 \u201cv\u1ec7 s\u0129\u201d m\u1ea1nh nh\u1ea5t c\u1ee7a \u0111\u1ea7u g\u1ed1i"},
+ how:{en:["Upper back on a bench, feet flat, bar or pad across the hips.","Feet positioned so shins are vertical at the top.","Drive through the heels; lift hips until thighs are parallel to the floor.","At the top, tuck the tailbone slightly and squeeze glutes 2 seconds.","Lower with control \u2014 hips down, ribs stay down."],
+      vi:["L\u01b0ng tr\u00ean t\u1ef1a gh\u1ebf, b\u00e0n ch\u00e2n ph\u1eb3ng, thanh t\u1ea1 ho\u1eb7c \u0111\u1ec7m \u0111\u1eb7t ngang h\u00f4ng.","\u0110\u1eb7t ch\u00e2n sao cho \u1ed1ng ch\u00e2n th\u1eb3ng \u0111\u1ee9ng \u1edf \u0111i\u1ec3m cao nh\u1ea5t.","\u0110\u1ea1p qua g\u00f3t; n\u00e2ng h\u00f4ng \u0111\u1ebfn khi \u0111\u00f9i song song s\u00e0n.","\u1ede tr\u00ean cao, h\u01a1i cu\u1ed9n x\u01b0\u01a1ng c\u1ee5t v\u00e0 si\u1ebft m\u00f4ng 2 gi\u00e2y.","H\u1ea1 c\u00f3 ki\u1ec3m so\u00e1t \u2014 h\u00f4ng xu\u1ed1ng, l\u1ed3ng ng\u1ef1c gi\u1eef th\u1ea5p."]},
+ knee:{en:"Almost zero knee stress \u2014 the top-tick tailbone tuck also retrains his hips-back posture.",vi:"G\u1ea7n nh\u01b0 kh\u00f4ng t\u1ea3i g\u1ed1i \u2014 \u0111\u1ed9ng t\u00e1c cu\u1ed9n x\u01b0\u01a1ng c\u1ee5t c\u00f2n gi\u00fap s\u1eeda t\u01b0 th\u1ebf h\u00f4ng ng\u1ea3 sau."},
+ mist:{en:["Over-arching the lower back at the top","Pushing through toes","Chin up, eyes to ceiling (keep chin tucked)"],vi:["\u01af\u1ee1n th\u1eaft l\u01b0ng qu\u00e1 m\u1ee9c \u1edf \u0111i\u1ec3m cao","\u0110\u1ea1p b\u1eb1ng m\u0169i ch\u00e2n","Ng\u1eeda c\u1eb1m nh\u00ecn tr\u1ea7n (h\u00e3y gi\u1eef c\u1eb1m thu)"]},
+ dose:{en:"3 \u00d7 10\u201312",vi:"3 \u00d7 10\u201312"}},
+
+rdl:{cat:"legs",
+ name:{en:"Romanian deadlift (dumbbells)",vi:"RDL v\u1edbi t\u1ea1 \u0111\u01a1n"},
+ target:{en:"Hamstrings, glutes, lower back \u2014 the hip hinge",vi:"\u0110\u00f9i sau, m\u00f4ng, l\u01b0ng d\u01b0\u1edbi \u2014 chuy\u1ec3n \u0111\u1ed9ng g\u1eadp h\u00f4ng"},
+ how:{en:["Hold dumbbells in front of the thighs, feet hip-width, knees soft (slightly bent).","Push the hips straight back; the weights slide down the legs.","Keep the back neutral \u2014 not over-arched \u2014 chest proud.","Stop where you feel a strong hamstring stretch (usually mid-shin).","Drive the hips forward to stand; squeeze glutes at the top."],
+      vi:["C\u1ea7m t\u1ea1 \u0111\u01a1n tr\u01b0\u1edbc \u0111\u00f9i, ch\u00e2n r\u1ed9ng b\u1eb1ng h\u00f4ng, g\u1ed1i h\u01a1i cong.","\u0110\u1ea9y h\u00f4ng th\u1eb3ng ra sau; t\u1ea1 tr\u01b0\u1ee3t d\u1ecdc theo ch\u00e2n.","Gi\u1eef l\u01b0ng trung t\u00ednh \u2014 kh\u00f4ng \u01b0\u1ee1n qu\u00e1 \u2014 ng\u1ef1c m\u1edf.","D\u1eebng khi c\u1ea3m th\u1ea5y c\u0103ng r\u00f5 \u0111\u00f9i sau (th\u01b0\u1eddng \u1edf gi\u1eefa \u1ed1ng ch\u00e2n).","\u0110\u1ea9y h\u00f4ng v\u1ec1 tr\u01b0\u1edbc \u0111\u1ec3 \u0111\u1ee9ng th\u1eb3ng; si\u1ebft m\u00f4ng \u1edf tr\u00ean."]},
+ knee:{en:"Knees barely bend \u2014 this loads the hips, not the knees. His cue: stop the descent where the lower back wants to over-arch.",vi:"G\u1ed1i g\u1ea7n nh\u01b0 kh\u00f4ng g\u1eadp \u2014 t\u1ea3i d\u1ed3n v\u00e0o h\u00f4ng, kh\u00f4ng v\u00e0o g\u1ed1i. Kh\u1ea9u quy\u1ebft cho anh: d\u1eebng h\u1ea1 khi th\u1eaft l\u01b0ng b\u1eaft \u0111\u1ea7u mu\u1ed1n \u01b0\u1ee1n."},
+ mist:{en:["Bending the knees into a squat","Rounding the back to go deeper","Looking up and craning the neck"],vi:["G\u1eadp g\u1ed1i th\u00e0nh squat","Cong l\u01b0ng \u0111\u1ec3 xu\u1ed1ng s\u00e2u h\u01a1n","Ng\u1ea9ng \u0111\u1ea7u l\u00e0m g\u1eb9p c\u1ed5"]},
+ dose:{en:"3 \u00d7 8\u201310",vi:"3 \u00d7 8\u201310"}},
+
+hip_abd_m:{cat:"legs",
+ name:{en:"Hip abduction machine",vi:"M\u00e1y d\u1ea1ng h\u00f4ng"},
+ target:{en:"Glute medius & minimus \u2014 side-hip stabilisers",vi:"M\u00f4ng nh\u1ee1 & m\u00f4ng b\u00e9 \u2014 c\u01a1 \u1ed5n \u0111\u1ecbnh h\u00f4ng b\u00ean"},
+ how:{en:["Sit tall, back against the pad, feet on the rests.","Push the knees apart against the pads in a controlled arc.","Pause 1 second at the widest point.","Return slowly \u2014 do not let the pads snap back."],
+      vi:["Ng\u1ed3i th\u1eb3ng, l\u01b0ng t\u1ef1a \u0111\u1ec7m, ch\u00e2n \u0111\u1eb7t l\u00ean gi\u00e1 \u0111\u1ee1.","\u0110\u1ea9y hai g\u1ed1i ra xa nhau ch\u1ed1ng l\u1ea1i \u0111\u1ec7m, chuy\u1ec3n \u0111\u1ed9ng c\u00f3 ki\u1ec3m so\u00e1t.","Gi\u1eef 1 gi\u00e2y \u1edf \u0111i\u1ec3m r\u1ed9ng nh\u1ea5t.","Tr\u1ea3 v\u1ec1 ch\u1eadm \u2014 kh\u00f4ng \u0111\u1ec3 \u0111\u1ec7m b\u1eadt ng\u01b0\u1ee3c."]},
+ knee:{en:"Hip abductor strength is directly linked to knee pain relief \u2014 a priority, not an accessory.",vi:"S\u1ee9c m\u1ea1nh c\u01a1 d\u1ea1ng h\u00f4ng li\u00ean quan tr\u1ef1c ti\u1ebfp \u0111\u1ebfn gi\u1ea3m \u0111au g\u1ed1i \u2014 l\u00e0 b\u00e0i \u01b0u ti\u00ean, kh\u00f4ng ph\u1ea3i b\u00e0i ph\u1ee5."},
+ mist:{en:["Leaning forward off the backrest","Using momentum with fast reps"],vi:["\u0110\u1ed5 ng\u01b0\u1eddi v\u1ec1 tr\u01b0\u1edbc r\u1eddi kh\u1ecfi t\u1ef1a l\u01b0ng","D\u00f9ng qu\u00e1n t\u00ednh, l\u1eb7p qu\u00e1 nhanh"]},
+ dose:{en:"3 \u00d7 12\u201315",vi:"3 \u00d7 12\u201315"}},
+
+step_up:{cat:"legs",
+ name:{en:"Low box step-up (10\u201315 cm)",vi:"B\u01b0\u1edbc l\u00ean b\u1ee5c th\u1ea5p (10\u201315 cm)"},
+ target:{en:"Quads, glutes \u2014 real-life stair strength",vi:"\u0110\u00f9i tr\u01b0\u1edbc, m\u00f4ng \u2014 s\u1ee9c m\u1ea1nh leo c\u1ea7u thang th\u1ef1c t\u1ebf"},
+ how:{en:["Use a low box or step; hold a rail for balance at first.","Place the whole foot on the box, arch tall.","Push through the HEEL to stand up \u2014 do not push off the floor leg.","Lower back down slowly over 2\u20133 seconds."],
+      vi:["D\u00f9ng b\u1ee5c th\u1ea5p; l\u00fac \u0111\u1ea7u v\u1ecbn tay v\u00e0o thanh \u0111\u1ec3 gi\u1eef th\u0103ng b\u1eb1ng.","\u0110\u1eb7t c\u1ea3 b\u00e0n ch\u00e2n l\u00ean b\u1ee5c, gi\u1eef v\u00f2m ch\u00e2n cao.","\u0110\u1ea9y qua G\u00d3T \u0111\u1ec3 \u0111\u1ee9ng l\u00ean \u2014 kh\u00f4ng m\u01b0\u1ee3n \u0111\u00e0 t\u1eeb ch\u00e2n d\u01b0\u1edbi.","H\u1ea1 xu\u1ed1ng ch\u1eadm trong 2\u20133 gi\u00e2y."]},
+ knee:{en:"Only if fully pain-free. Raise the box height over months, not weeks. Skip on amber days.",vi:"Ch\u1ec9 t\u1eadp khi ho\u00e0n to\u00e0n kh\u00f4ng \u0111au. T\u0103ng chi\u1ec1u cao b\u1ee5c theo th\u00e1ng, kh\u00f4ng theo tu\u1ea7n. B\u1ecf b\u00e0i n\u00e0y v\u00e0o ng\u00e0y g\u1ed1i v\u00e0ng."},
+ mist:{en:["Box too high too soon","Knee caving inward on the way up","Bouncing off the bottom leg"],vi:["T\u0103ng b\u1ee5c cao qu\u00e1 s\u1edbm","G\u1ed1i \u0111\u1ed5 v\u00e0o trong khi \u0111\u1ee9ng l\u00ean","B\u1eadt \u0111\u00e0 b\u1eb1ng ch\u00e2n d\u01b0\u1edbi"]},
+ dose:{en:"2 \u00d7 8 per leg",vi:"2 \u00d7 8 m\u1ed7i ch\u00e2n"}},
+
+calf_raise:{cat:"legs",
+ name:{en:"Standing calf raise \u2014 slow",vi:"Nh\u00f3n b\u1eafp ch\u00e2n \u2014 ch\u1eadm"},
+ target:{en:"Calves + tibialis posterior \u2014 the muscle that holds the arch up",vi:"B\u1eafp ch\u00e2n + c\u01a1 ch\u00e0y sau \u2014 c\u01a1 gi\u1eef v\u00f2m b\u00e0n ch\u00e2n"},
+ how:{en:["Stand on a step edge or flat floor, hold support lightly.","Press up through the BIG TOE deliberately \u2014 not the outside of the foot.","Pause 1 second at the top.","Lower for a full 3 seconds. Progress to single-leg when easy."],
+      vi:["\u0110\u1ee9ng tr\u00ean m\u00e9p b\u1eadc ho\u1eb7c s\u00e0n ph\u1eb3ng, v\u1ecbn nh\u1eb9 \u0111i\u1ec3m t\u1ef1a.","Nh\u00f3n l\u00ean qua NG\u00d3N C\u00c1I m\u1ed9t c\u00e1ch ch\u1ee7 \u0111\u1ed9ng \u2014 kh\u00f4ng d\u1ed3n ra m\u00e9 ngo\u00e0i.","Gi\u1eef 1 gi\u00e2y \u1edf \u0111i\u1ec3m cao nh\u1ea5t.","H\u1ea1 xu\u1ed1ng tr\u1ecdn 3 gi\u00e2y. Khi d\u1ec5, chuy\u1ec3n sang t\u1eebng ch\u00e2n."]},
+ knee:{en:"For his flat feet: this doubles as arch-support training. Big-toe pressure is the whole point.",vi:"V\u1edbi ch\u00e2n b\u1eb9t c\u1ee7a anh: b\u00e0i n\u00e0y \u0111\u1ed3ng th\u1eddi luy\u1ec7n c\u01a1 n\u00e2ng v\u00f2m. L\u1ef1c \u1ea5n ng\u00f3n c\u00e1i ch\u00ednh l\u00e0 tr\u1ecdng t\u00e2m."},
+ mist:{en:["Fast bouncy reps","Weight rolling to the outside of the feet"],vi:["L\u1eb7p nhanh, n\u1ea3y \u0111\u00e0","Tr\u1ecdng l\u01b0\u1ee3ng d\u1ed3n ra m\u00e9 ngo\u00e0i b\u00e0n ch\u00e2n"]},
+ dose:{en:"3 \u00d7 12\u201315",vi:"3 \u00d7 12\u201315"}},
+
+chest_press:{cat:"push",
+ name:{en:"Chest press (machine or dumbbell)",vi:"\u0110\u1ea9y ng\u1ef1c (m\u00e1y ho\u1eb7c t\u1ea1 \u0111\u01a1n)"},
+ target:{en:"Chest, front shoulders, triceps",vi:"Ng\u1ef1c, vai tr\u01b0\u1edbc, tay sau"},
+ how:{en:["Set the seat so handles line up with mid-chest.","Feet planted, shoulder blades pulled back and down against the pad.","Press out smoothly without locking the elbows.","Return over 2\u20133 seconds until a light chest stretch."],
+      vi:["Ch\u1ec9nh gh\u1ebf sao cho tay c\u1ea7m ngang gi\u1eefa ng\u1ef1c.","Ch\u00e2n b\u00e1m s\u00e0n, k\u00e9o b\u1ea3 vai ra sau v\u00e0 xu\u1ed1ng, \u00e1p v\u00e0o \u0111\u1ec7m.","\u0110\u1ea9y ra m\u01b0\u1ee3t m\u00e0, kh\u00f4ng kh\u00f3a khu\u1ef7u.","Tr\u1ea3 v\u1ec1 trong 2\u20133 gi\u00e2y \u0111\u1ebfn khi ng\u1ef1c c\u0103ng nh\u1eb9."]},
+ knee:{en:"No knee involvement \u2014 a red-day staple.",vi:"Kh\u00f4ng li\u00ean quan \u0111\u1ea7u g\u1ed1i \u2014 b\u00e0i ch\u1ee7 l\u1ef1c cho ng\u00e0y g\u1ed1i \u0111\u1ecf."},
+ mist:{en:["Shoulders rolling forward off the pad","Half-range fast reps"],vi:["Vai cu\u1ed9n v\u1ec1 tr\u01b0\u1edbc r\u1eddi \u0111\u1ec7m","L\u1eb7p nhanh n\u1eeda bi\u00ean \u0111\u1ed9"]},
+ dose:{en:"3 \u00d7 8\u201312",vi:"3 \u00d7 8\u201312"}},
+
+shoulder_press:{cat:"push",
+ name:{en:"Seated shoulder press",vi:"\u0110\u1ea9y vai ng\u1ed3i"},
+ target:{en:"Shoulders, triceps, upper chest",vi:"Vai, tay sau, ng\u1ef1c tr\u00ean"},
+ how:{en:["Sit with back supported; handles or dumbbells at ear height.","Ribs down \u2014 do not arch the lower back.","Press up until arms are nearly straight overhead.","Lower with control back to ear height."],
+      vi:["Ng\u1ed3i t\u1ef1a l\u01b0ng; tay c\u1ea7m ho\u1eb7c t\u1ea1 \u0111\u01a1n ngang tai.","H\u1ea1 l\u1ed3ng ng\u1ef1c \u2014 kh\u00f4ng \u01b0\u1ee1n th\u1eaft l\u01b0ng.","\u0110\u1ea9y l\u00ean \u0111\u1ebfn khi tay g\u1ea7n th\u1eb3ng qua \u0111\u1ea7u.","H\u1ea1 c\u00f3 ki\u1ec3m so\u00e1t v\u1ec1 ngang tai."]},
+ knee:{en:"His cue applies here too: \u201cribs down\u201d fixes the arched-back habit.",vi:"Kh\u1ea9u quy\u1ebft c\u1ee7a anh c\u0169ng \u00e1p d\u1ee5ng: \u201ch\u1ea1 l\u1ed3ng ng\u1ef1c\u201d s\u1eeda th\u00f3i quen \u01b0\u1ee1n l\u01b0ng."},
+ mist:{en:["Arching the back to press more weight","Flaring elbows far behind the head"],vi:["\u01af\u1ee1n l\u01b0ng \u0111\u1ec3 \u0111\u1ea9y n\u1eb7ng h\u01a1n","Khu\u1ef7u tay x\u00f2e qu\u00e1 xa ra sau \u0111\u1ea7u"]},
+ dose:{en:"3 \u00d7 8\u201312",vi:"3 \u00d7 8\u201312"}},
+
+lat_pulldown:{cat:"pull",
+ name:{en:"Lat pulldown",vi:"K\u00e9o x\u00f4"},
+ target:{en:"Lats, upper back, biceps \u2014 posture muscles",vi:"X\u00f4, l\u01b0ng tr\u00ean, tay tr\u01b0\u1edbc \u2014 nh\u00f3m c\u01a1 t\u01b0 th\u1ebf"},
+ how:{en:["Grip slightly wider than shoulders; thighs under the pads.","Lean back 10\u201315\u00b0, chest up.","Pull the bar to the collarbone by driving elbows down and back.","Control the bar all the way up \u2014 feel the stretch."],
+      vi:["N\u1eafm r\u1ed9ng h\u01a1n vai m\u1ed9t ch\u00fat; \u0111\u00f9i c\u00e0i d\u01b0\u1edbi \u0111\u1ec7m.","Ng\u1ea3 sau 10\u201315\u00b0, ng\u1ef1c m\u1edf.","K\u00e9o thanh v\u1ec1 x\u01b0\u01a1ng \u0111\u00f2n b\u1eb1ng c\u00e1ch \u0111\u01b0a khu\u1ef7u xu\u1ed1ng v\u00e0 ra sau.","Ki\u1ec3m so\u00e1t thanh su\u1ed1t \u0111\u01b0\u1eddng l\u00ean \u2014 c\u1ea3m nh\u1eadn \u0111\u1ed9 c\u0103ng."]},
+ knee:{en:"No knee load \u2014 red-day safe.",vi:"Kh\u00f4ng t\u1ea3i g\u1ed1i \u2014 an to\u00e0n cho ng\u00e0y \u0111\u1ecf."},
+ mist:{en:["Pulling behind the neck","Swinging the torso for momentum"],vi:["K\u00e9o ra sau g\u00e1y","L\u1eafc ng\u01b0\u1eddi l\u1ea5y \u0111\u00e0"]},
+ dose:{en:"3 \u00d7 8\u201312",vi:"3 \u00d7 8\u201312"}},
+
+seated_row:{cat:"pull",
+ name:{en:"Seated cable row",vi:"Ch\u00e8o c\u00e1p ng\u1ed3i"},
+ target:{en:"Mid-back, rear shoulders, biceps",vi:"L\u01b0ng gi\u1eefa, vai sau, tay tr\u01b0\u1edbc"},
+ how:{en:["Sit tall, knees slightly bent, feet braced.","Pull the handle to the belly button, elbows sliding along the ribs.","Squeeze the shoulder blades together 1 second.","Return slowly, letting the shoulders reach forward slightly."],
+      vi:["Ng\u1ed3i th\u1eb3ng, g\u1ed1i h\u01a1i cong, ch\u00e2n \u0111\u1ea1p ch\u1eafc.","K\u00e9o tay c\u1ea7m v\u1ec1 r\u1ed1n, khu\u1ef7u tay l\u01b0\u1edbt s\u00e1t s\u01b0\u1eddn.","Si\u1ebft hai b\u1ea3 vai v\u00e0o nhau 1 gi\u00e2y.","Tr\u1ea3 v\u1ec1 ch\u1eadm, \u0111\u1ec3 vai v\u01b0\u01a1n nh\u1eb9 v\u1ec1 tr\u01b0\u1edbc."]},
+ knee:{en:"No knee load. Strong upper back = better posture on every other lift.",vi:"Kh\u00f4ng t\u1ea3i g\u1ed1i. L\u01b0ng tr\u00ean kh\u1ecfe = t\u01b0 th\u1ebf t\u1ed1t h\u01a1n \u1edf m\u1ecdi b\u00e0i kh\u00e1c."},
+ mist:{en:["Rocking back and forth with the lower back","Shrugging shoulders up to the ears"],vi:["\u0110u \u0111\u01b0a ng\u01b0\u1eddi b\u1eb1ng th\u1eaft l\u01b0ng","Nh\u00fan vai l\u00ean s\u00e1t tai"]},
+ dose:{en:"3 \u00d7 8\u201312",vi:"3 \u00d7 8\u201312"}},
+
+plank:{cat:"core",
+ name:{en:"Plank",vi:"Plank"},
+ target:{en:"Deep core \u2014 transverse abdominis, the internal corset",vi:"C\u01a1 l\u00f5i s\u00e2u \u2014 c\u01a1 b\u1ee5ng ngang, \u201c\u00e1o n\u1ecbt\u201d b\u00ean trong"},
+ how:{en:["Forearms on the floor, elbows under shoulders, legs extended.","Squeeze the glutes and tuck the tailbone slightly \u2014 no sagging hips.","Ribs down, neck long, eyes at the floor.","Breathe steadily; stop when form breaks, not when time runs out."],
+      vi:["C\u1eb3ng tay ch\u1ed1ng s\u00e0n, khu\u1ef7u d\u01b0\u1edbi vai, ch\u00e2n du\u1ed7i th\u1eb3ng.","Si\u1ebft m\u00f4ng v\u00e0 h\u01a1i cu\u1ed9n x\u01b0\u01a1ng c\u1ee5t \u2014 kh\u00f4ng \u0111\u1ec3 h\u00f4ng v\u00f5ng.","H\u1ea1 l\u1ed3ng ng\u1ef1c, c\u1ed5 d\u00e0i, m\u1eaft nh\u00ecn s\u00e0n.","Th\u1edf \u0111\u1ec1u; d\u1eebng khi t\u01b0 th\u1ebf h\u1ecfng, kh\u00f4ng ph\u1ea3i khi h\u1ebft gi\u1edd."]},
+ knee:{en:"His \u201cribs down\u201d cue lives here \u2014 it closes the arched-lower-back gap.",vi:"Kh\u1ea9u quy\u1ebft \u201ch\u1ea1 l\u1ed3ng ng\u1ef1c\u201d n\u1eb1m \u1edf b\u00e0i n\u00e0y \u2014 gi\u00fap kh\u00e9p kho\u1ea3ng h\u1edf \u01b0\u1ee1n th\u1eaft l\u01b0ng."},
+ mist:{en:["Hips sagging or piked high","Holding breath"],vi:["H\u00f4ng v\u00f5ng xu\u1ed1ng ho\u1eb7c nh\u00f4 cao","N\u00edn th\u1edf"]},
+ dose:{en:"3 \u00d7 20\u201345 s",vi:"3 \u00d7 20\u201345 gi\u00e2y"}},
+
+dead_bug:{cat:"core",
+ name:{en:"Dead bug",vi:"Dead bug"},
+ target:{en:"Deep core with moving limbs \u2014 anti-arch control",vi:"C\u01a1 l\u00f5i s\u00e2u khi tay ch\u00e2n chuy\u1ec3n \u0111\u1ed9ng \u2014 ch\u1ed1ng \u01b0\u1ee1n l\u01b0ng"},
+ how:{en:["Lie on your back, arms straight up, hips and knees at 90\u00b0.","Press the lower back gently into the floor \u2014 it stays glued there.","Slowly lower ONE arm overhead and the OPPOSITE leg toward the floor.","Return and switch sides. Slow is the whole point."],
+      vi:["N\u1eb1m ng\u1eeda, tay du\u1ed7i th\u1eb3ng l\u00ean, h\u00f4ng v\u00e0 g\u1ed1i g\u1eadp 90\u00b0.","\u00c9p nh\u1eb9 th\u1eaft l\u01b0ng xu\u1ed1ng s\u00e0n \u2014 gi\u1eef d\u00ednh su\u1ed1t b\u00e0i.","T\u1eeb t\u1eeb h\u1ea1 M\u1ed8T tay qua \u0111\u1ea7u v\u00e0 ch\u00e2n \u0110\u1ed0I DI\u1ec6N v\u1ec1 ph\u00eda s\u00e0n.","Quay v\u1ec1 v\u00e0 \u0111\u1ed5i b\u00ean. Ch\u1eadm ch\u00ednh l\u00e0 c\u1ed1t l\u00f5i."]},
+ knee:{en:"Zero joint load; trains exactly the control his hips-back posture is missing.",vi:"Kh\u00f4ng t\u1ea3i kh\u1edbp; luy\u1ec7n \u0111\u00fang kh\u1ea3 n\u0103ng ki\u1ec3m so\u00e1t m\u00e0 t\u01b0 th\u1ebf h\u00f4ng ng\u1ea3 sau \u0111ang thi\u1ebfu."},
+ mist:{en:["Lower back popping off the floor","Moving both sides at once"],vi:["Th\u1eaft l\u01b0ng nh\u1ea5c kh\u1ecfi s\u00e0n","H\u1ea1 c\u1ea3 hai b\u00ean c\u00f9ng l\u00fac"]},
+ dose:{en:"3 \u00d7 8 per side",vi:"3 \u00d7 8 m\u1ed7i b\u00ean"}},
+
+pallof:{cat:"core",
+ name:{en:"Pallof press",vi:"Pallof press (\u00e9p ch\u1ed1ng xoay)"},
+ target:{en:"Obliques & deep core \u2014 anti-rotation strength",vi:"C\u01a1 li\u00ean s\u01b0\u1eddn & l\u00f5i s\u00e2u \u2014 s\u1ee9c ch\u1ed1ng xoay"},
+ how:{en:["Set a cable at chest height; stand side-on, feet shoulder-width.","Hold the handle at the chest with both hands.","Press the handle straight out \u2014 the cable will try to twist you; do not let it.","Hold 2 seconds, return. Finish the set, face the other way."],
+      vi:["Ch\u1ec9nh c\u00e1p ngang ng\u1ef1c; \u0111\u1ee9ng nghi\u00eang, ch\u00e2n r\u1ed9ng b\u1eb1ng vai.","Gi\u1eef tay c\u1ea7m tr\u01b0\u1edbc ng\u1ef1c b\u1eb1ng hai tay.","\u0110\u1ea9y tay c\u1ea7m th\u1eb3ng ra tr\u01b0\u1edbc \u2014 c\u00e1p s\u1ebd k\u00e9o xo\u1eafn ng\u01b0\u1eddi b\u1ea1n; \u0111\u1eebng \u0111\u1ec3 n\u00f3 xoay.","Gi\u1eef 2 gi\u00e2y, thu v\u1ec1. Xong hi\u1ec7p, \u0111\u1ed5i h\u01b0\u1edbng \u0111\u1ee9ng."]},
+ knee:{en:"Standing anti-rotation builds the \u201cinternal muscle\u201d you asked for \u2014 with zero knee cost.",vi:"Ch\u1ed1ng xoay khi \u0111\u1ee9ng x\u00e2y \u0111\u00fang \u201cc\u01a1 b\u00ean trong\u201d b\u1ea1n c\u1ea7n \u2014 m\u00e0 kh\u00f4ng t\u1ed1n g\u1ed1i."},
+ mist:{en:["Standing too close \u2014 no tension","Shoulders shrugging up"],vi:["\u0110\u1ee9ng qu\u00e1 g\u1ea7n \u2014 kh\u00f4ng c\u00f3 l\u1ef1c c\u0103ng","Nh\u00fan vai l\u00ean cao"]},
+ dose:{en:"2\u20133 \u00d7 10 per side",vi:"2\u20133 \u00d7 10 m\u1ed7i b\u00ean"}},
+
+bird_dog:{cat:"core",
+ name:{en:"Bird dog",vi:"Bird dog"},
+ target:{en:"Multifidus & deep spinal stabilisers",vi:"C\u01a1 multifidus & c\u01a1 \u1ed5n \u0111\u1ecbnh c\u1ed9t s\u1ed1ng s\u00e2u"},
+ how:{en:["On all fours, hands under shoulders, knees under hips.","Extend one arm forward and the opposite leg back \u2014 slow.","Hold 2 seconds; hips stay level, a cup of tea should balance on your back.","Return without touching down heavily; switch sides."],
+      vi:["Qu\u1ef3 b\u1ed1n \u0111i\u1ec3m, tay d\u01b0\u1edbi vai, g\u1ed1i d\u01b0\u1edbi h\u00f4ng.","Du\u1ed7i m\u1ed9t tay ra tr\u01b0\u1edbc v\u00e0 ch\u00e2n \u0111\u1ed1i di\u1ec7n ra sau \u2014 th\u1eadt ch\u1eadm.","Gi\u1eef 2 gi\u00e2y; h\u00f4ng c\u00e2n b\u1eb1ng, t\u01b0\u1edfng t\u01b0\u1ee3ng t\u00e1ch tr\u00e0 \u0111\u1eb7t tr\u00ean l\u01b0ng kh\u00f4ng \u0111\u1ed5.","Thu v\u1ec1 nh\u1eb9 nh\u00e0ng; \u0111\u1ed5i b\u00ean."]},
+ knee:{en:"Kneel on a folded mat if the kneecap complains.",vi:"Qu\u1ef3 tr\u00ean th\u1ea3m g\u1eadp \u0111\u00f4i n\u1ebfu x\u01b0\u01a1ng b\u00e1nh ch\u00e8 kh\u00f3 ch\u1ecbu."},
+ mist:{en:["Hips rotating open","Arching the neck to look forward"],vi:["H\u00f4ng xoay m\u1edf","Ng\u1ea9ng c\u1ed5 nh\u00ecn v\u1ec1 tr\u01b0\u1edbc"]},
+ dose:{en:"3 \u00d7 8 per side, 2 s holds",vi:"3 \u00d7 8 m\u1ed7i b\u00ean, gi\u1eef 2 gi\u00e2y"}},
+
+side_plank:{cat:"core",
+ name:{en:"Side plank (knees if needed)",vi:"Plank nghi\u00eang (ch\u1ed1ng g\u1ed1i n\u1ebfu c\u1ea7n)"},
+ target:{en:"Obliques, glute medius \u2014 the side wall of your core",vi:"C\u01a1 li\u00ean s\u01b0\u1eddn, m\u00f4ng nh\u1ee1 \u2014 \u201cb\u1ee9c t\u01b0\u1eddng b\u00ean\u201d c\u1ee7a c\u01a1 l\u00f5i"},
+ how:{en:["Lie on one side, elbow under the shoulder.","Lift the hips until the body forms a straight line (from knees for the easier version).","Do not let the hips drop or roll backward.","Hold, breathing steadily, then switch sides."],
+      vi:["N\u1eb1m nghi\u00eang, khu\u1ef7u tay d\u01b0\u1edbi vai.","N\u00e2ng h\u00f4ng \u0111\u1ebfn khi th\u00e2n th\u1eb3ng h\u00e0ng (ch\u1ed1ng t\u1eeb g\u1ed1i n\u1ebfu mu\u1ed1n d\u1ec5 h\u01a1n).","Kh\u00f4ng \u0111\u1ec3 h\u00f4ng r\u01a1i xu\u1ed1ng ho\u1eb7c ng\u1ea3 ra sau.","Gi\u1eef, th\u1edf \u0111\u1ec1u, r\u1ed3i \u0111\u1ed5i b\u00ean."]},
+ knee:{en:"The knees-down version is fully knee-safe and just as effective for beginners.",vi:"Phi\u00ean b\u1ea3n ch\u1ed1ng g\u1ed1i ho\u00e0n to\u00e0n an to\u00e0n cho g\u1ed1i v\u00e0 hi\u1ec7u qu\u1ea3 t\u01b0\u01a1ng \u0111\u01b0\u01a1ng cho ng\u01b0\u1eddi m\u1edbi."},
+ mist:{en:["Hips sagging toward the floor","Top shoulder rolling forward"],vi:["H\u00f4ng v\u00f5ng xu\u1ed1ng s\u00e0n","Vai tr\u00ean cu\u1ed9n v\u1ec1 tr\u01b0\u1edbc"]},
+ dose:{en:"2 \u00d7 20\u201330 s per side",vi:"2 \u00d7 20\u201330 gi\u00e2y m\u1ed7i b\u00ean"}},
+
+woodchop:{cat:"core",
+ name:{en:"Cable woodchop (high to low)",vi:"Ch\u1eb7t g\u1ed7 v\u1edbi c\u00e1p (cao xu\u1ed1ng th\u1ea5p)"},
+ target:{en:"Obliques in rotation \u2014 functional twisting strength",vi:"C\u01a1 li\u00ean s\u01b0\u1eddn khi xoay \u2014 s\u1ee9c xo\u1eafn th\u1ef1c d\u1ee5ng"},
+ how:{en:["Set the cable high; stand side-on, feet wide, knees soft.","Grab the handle with both hands, arms long.","Pull diagonally across the body \u2014 high to opposite hip \u2014 rotating from the trunk.","Pivot the back foot freely; control the return."],
+      vi:["Ch\u1ec9nh c\u00e1p tr\u00ean cao; \u0111\u1ee9ng nghi\u00eang, ch\u00e2n r\u1ed9ng, g\u1ed1i h\u01a1i chùng.","N\u1eafm tay c\u1ea7m b\u1eb1ng hai tay, tay du\u1ed7i d\u00e0i.","K\u00e9o ch\u00e9o qua ng\u01b0\u1eddi \u2014 t\u1eeb cao xu\u1ed1ng h\u00f4ng \u0111\u1ed1i di\u1ec7n \u2014 xoay t\u1eeb th\u00e2n.","Cho ph\u00e9p ch\u00e2n sau xoay t\u1ef1 nhi\u00ean; ki\u1ec3m so\u00e1t \u0111\u01b0\u1eddng tr\u1ea3 v\u1ec1."]},
+ knee:{en:"Let the back foot pivot \u2014 a planted foot twists the knee instead of the hips.",vi:"\u0110\u1ec3 ch\u00e2n sau xoay theo \u2014 n\u1ebfu gh\u00ecm ch\u1eb7t, l\u1ef1c xo\u1eafn s\u1ebd d\u1ed3n v\u00e0o g\u1ed1i thay v\u00ec h\u00f4ng."},
+ mist:{en:["Arms doing the work instead of the trunk","Back foot glued flat"],vi:["D\u00f9ng tay k\u00e9o thay v\u00ec xoay th\u00e2n","Ch\u00e2n sau d\u00e1n ch\u1eb7t xu\u1ed1ng s\u00e0n"]},
+ dose:{en:"2 \u00d7 10 per side",vi:"2 \u00d7 10 m\u1ed7i b\u00ean"}},
+
+farmer:{cat:"core",
+ name:{en:"Farmer's carry",vi:"X\u00e1ch t\u1ea1 \u0111i b\u1ed9"},
+ target:{en:"Grip, core, posture \u2014 whole-body \u201cinternal\u201d strength",vi:"L\u1ef1c n\u1eafm, c\u01a1 l\u00f5i, t\u01b0 th\u1ebf \u2014 s\u1ee9c m\u1ea1nh \u201cb\u00ean trong\u201d to\u00e0n th\u00e2n"},
+ how:{en:["Pick up a dumbbell in each hand \u2014 heavy enough to feel, light enough to walk tall.","Shoulders back and down, ribs down, eyes forward.","Walk 30\u201340 m with short, controlled steps.","Set the weights down with a flat back, rest, repeat."],
+      vi:["C\u1ea7m m\u1ed7i tay m\u1ed9t t\u1ea1 \u0111\u01a1n \u2014 \u0111\u1ee7 n\u1eb7ng \u0111\u1ec3 c\u1ea3m nh\u1eadn, \u0111\u1ee7 nh\u1eb9 \u0111\u1ec3 \u0111i th\u1eb3ng ng\u01b0\u1eddi.","Vai ra sau v\u00e0 h\u1ea1 xu\u1ed1ng, l\u1ed3ng ng\u1ef1c th\u1ea5p, m\u1eaft nh\u00ecn tr\u01b0\u1edbc.","\u0110i 30\u201340 m v\u1edbi b\u01b0\u1edbc ng\u1eafn, ki\u1ec3m so\u00e1t.","H\u1ea1 t\u1ea1 v\u1edbi l\u01b0ng th\u1eb3ng, ngh\u1ec9, l\u1eb7p l\u1ea1i."]},
+ knee:{en:"Walking with load is low-impact and knee-friendly on green and amber days.",vi:"\u0110i b\u1ed9 c\u00f3 t\u1ea3i \u00edt ch\u1ea5n \u0111\u1ed9ng, th\u00e2n thi\u1ec7n v\u1edbi g\u1ed1i v\u00e0o ng\u00e0y xanh v\u00e0 v\u00e0ng."},
+ mist:{en:["Leaning to one side","Rushing with long strides"],vi:["Nghi\u00eang ng\u01b0\u1eddi sang m\u1ed9t b\u00ean","\u0110i v\u1ed9i v\u1edbi b\u01b0\u1edbc qu\u00e1 d\u00e0i"]},
+ dose:{en:"3 \u00d7 30\u201340 m",vi:"3 \u00d7 30\u201340 m"}},
+
+zone2:{cat:"cardio",
+ name:{en:"Zone 2 steady cardio",vi:"Cardio Zone 2 \u0111\u1ec1u"},
+ target:{en:"Heart, mitochondria, visceral-fat burning",vi:"Tim, ty th\u1ec3, \u0111\u1ed1t m\u1ee1 n\u1ed9i t\u1ea1ng"},
+ how:{en:["Pick a low-impact machine: bike, elliptical, rower, or treadmill at 8\u201312% incline walking.","Settle at a pace where you can speak full sentences, but singing would be hard.","Check heart rate: 60\u201370% of max (see the reference calculator).","Hold it steadily \u2014 do not sprint at the end; steady IS the training."],
+      vi:["Ch\u1ecdn m\u00e1y \u00edt ch\u1ea5n \u0111\u1ed9ng: xe \u0111\u1ea1p, elliptical, m\u00e1y ch\u00e8o, ho\u1eb7c \u0111i b\u1ed9 d\u1ed1c 8\u201312% tr\u00ean m\u00e1y ch\u1ea1y.","Gi\u1eef nh\u1ecbp \u0111\u1ed9 m\u00e0 b\u1ea1n v\u1eabn n\u00f3i \u0111\u01b0\u1ee3c c\u1ea3 c\u00e2u, nh\u01b0ng h\u00e1t th\u00ec kh\u00f3.","Ki\u1ec3m tra nh\u1ecbp tim: 60\u201370% t\u1ed1i \u0111a (xem m\u00e1y t\u00ednh \u1edf ph\u1ea7n tra c\u1ee9u).","Gi\u1eef \u0111\u1ec1u \u2014 kh\u00f4ng n\u01b0\u1edbc r\u00fat cu\u1ed1i bu\u1ed5i; s\u1ef1 \u0111\u1ec1u \u0111\u1eb7n CH\u00cdNH L\u00c0 b\u00e0i t\u1eadp."]},
+ knee:{en:"Never run or walk downhill on the treadmill \u2014 incline walking up is knee-friendly, downhill is not.",vi:"Kh\u00f4ng ch\u1ea1y b\u1ed9 hay \u0111i xu\u1ed1ng d\u1ed1c tr\u00ean m\u00e1y \u2014 \u0111i l\u00ean d\u1ed1c th\u00e2n thi\u1ec7n v\u1edbi g\u1ed1i, xu\u1ed1ng d\u1ed1c th\u00ec kh\u00f4ng."},
+ mist:{en:["Going too hard \u2014 out of Zone 2 the benefit changes","Random pace \u2014 use the heart-rate target"],vi:["T\u1eadp qu\u00e1 n\u1eb7ng \u2014 ra kh\u1ecfi Zone 2 l\u1ee3i \u00edch thay \u0111\u1ed5i","T\u1ed1c \u0111\u1ed9 t\u00f9y h\u1ee9ng \u2014 h\u00e3y d\u00f9ng m\u1ee5c ti\u00eau nh\u1ecbp tim"]},
+ dose:{en:"30\u201350 min",vi:"30\u201350 ph\u00fat"}},
+
+intervals:{cat:"cardio",
+ name:{en:"Bike intervals \u2014 1 min hard / 2 min easy",vi:"Interval xe \u0111\u1ea1p \u2014 1 ph\u00fat n\u1eb7ng / 2 ph\u00fat nh\u1eb9"},
+ target:{en:"VO\u2082max, heart strength, visceral fat",vi:"VO\u2082max, s\u1ee9c m\u1ea1nh tim, m\u1ee1 n\u1ed9i t\u1ea1ng"},
+ how:{en:["Warm up 8 minutes easy on the bike (or elliptical/rower).","1 minute HARD: breathing heavy, only a few words possible (80\u201388% max HR).","2 minutes VERY easy spinning \u2014 full recovery matters.","Repeat 4\u20138 rounds. Cool down 5 minutes easy."],
+      vi:["Kh\u1edfi \u0111\u1ed9ng 8 ph\u00fat nh\u1eb9 tr\u00ean xe \u0111\u1ea1p (ho\u1eb7c elliptical/m\u00e1y ch\u00e8o).","1 ph\u00fat N\u1eb6NG: th\u1edf g\u1ea5p, ch\u1ec9 n\u00f3i \u0111\u01b0\u1ee3c v\u00e0i t\u1eeb (80\u201388% nh\u1ecbp tim t\u1ed1i \u0111a).","2 ph\u00fat \u0111\u1ea1p R\u1ea4T nh\u1eb9 \u2014 h\u1ed3i ph\u1ee5c \u0111\u1ea7y \u0111\u1ee7 r\u1ea5t quan tr\u1ecdng.","L\u1eb7p 4\u20138 v\u00f2ng. Th\u1ea3 l\u1ecfng 5 ph\u00fat nh\u1eb9."]},
+ knee:{en:"Only on bike, elliptical or rower \u2014 never jumping, sprinting or stairs with weak knees.",vi:"Ch\u1ec9 tr\u00ean xe \u0111\u1ea1p, elliptical ho\u1eb7c m\u00e1y ch\u00e8o \u2014 tuy\u1ec7t \u0111\u1ed1i kh\u00f4ng nh\u1ea3y, ch\u1ea1y n\u01b0\u1edbc r\u00fat hay leo b\u1eadc khi g\u1ed1i y\u1ebfu."},
+ mist:{en:["Hard minutes not hard enough, easy minutes not easy enough","Adding rounds too fast \u2014 one per week maximum"],vi:["Ph\u00fat n\u1eb7ng ch\u01b0a \u0111\u1ee7 n\u1eb7ng, ph\u00fat nh\u1eb9 ch\u01b0a \u0111\u1ee7 nh\u1eb9","T\u0103ng v\u00f2ng qu\u00e1 nhanh \u2014 t\u1ed1i \u0111a m\u1ed7i tu\u1ea7n m\u1ed9t v\u00f2ng"]},
+ dose:{en:"4\u20138 rounds",vi:"4\u20138 v\u00f2ng"}},
+
+easy_spin:{cat:"cardio",
+ name:{en:"Easy spin / glide cool-down",vi:"\u0110\u1ea1p nh\u1eb9 th\u1ea3 l\u1ecfng"},
+ target:{en:"Flushes the legs, brings heart rate down gently",vi:"Th\u1ea3 l\u1ecfng ch\u00e2n, \u0111\u01b0a nh\u1ecbp tim xu\u1ed1ng t\u1eeb t\u1eeb"},
+ how:{en:["Lightest resistance on bike or elliptical.","Spin gently, shoulders relaxed.","Breathe slower each minute."],
+      vi:["Kh\u00e1ng l\u1ef1c nh\u1eb9 nh\u1ea5t tr\u00ean xe \u0111\u1ea1p ho\u1eb7c elliptical.","\u0110\u1ea1p nh\u1eb9 nh\u00e0ng, vai th\u1ea3 l\u1ecfng.","Th\u1edf ch\u1eadm d\u1ea7n theo t\u1eebng ph\u00fat."]},
+ knee:{en:"Gentle motion after lifting keeps the knees happier tomorrow.",vi:"V\u1eadn \u0111\u1ed9ng nh\u1eb9 sau khi t\u1eadp t\u1ea1 gi\u00fap g\u1ed1i d\u1ec5 ch\u1ecbu h\u01a1n v\u00e0o ng\u00e0y mai."},
+ mist:{en:["Skipping it and walking straight out"],vi:["B\u1ecf qua v\u00e0 \u0111i th\u1eb3ng ra kh\u1ecfi ph\u00f2ng t\u1eadp"]},
+ dose:{en:"10\u201315 min",vi:"10\u201315 ph\u00fat"}},
+
+quad_st:{cat:"stretch",
+ name:{en:"Standing quad stretch",vi:"Gi\u00e3n c\u01a1 \u0111\u00f9i tr\u01b0\u1edbc \u0111\u1ee9ng"},
+ target:{en:"Quadriceps & front hip",vi:"\u0110\u00f9i tr\u01b0\u1edbc & h\u00f4ng tr\u01b0\u1edbc"},
+ how:{en:["Hold a rail; pull one heel toward the glutes.","Knees together, tailbone tucked \u2014 do not arch the back.","Feel the stretch on the front thigh, hold 30 seconds each side."],
+      vi:["V\u1ecbn thanh; k\u00e9o m\u1ed9t g\u00f3t v\u1ec1 ph\u00eda m\u00f4ng.","Hai g\u1ed1i s\u00e1t nhau, cu\u1ed9n x\u01b0\u01a1ng c\u1ee5t \u2014 kh\u00f4ng \u01b0\u1ee1n l\u01b0ng.","C\u1ea3m nh\u1eadn c\u0103ng \u1edf \u0111\u00f9i tr\u01b0\u1edbc, gi\u1eef 30 gi\u00e2y m\u1ed7i b\u00ean."]},
+ knee:{en:"If grabbing the ankle bothers the knee, loop a towel around the foot instead.",vi:"N\u1ebfu n\u1eafm c\u1ed5 ch\u00e2n l\u00e0m g\u1ed1i kh\u00f3 ch\u1ecbu, h\u00e3y v\u00f2ng kh\u0103n quanh b\u00e0n ch\u00e2n."},
+ mist:{en:["Arching the lower back","Knee flaring out to the side"],vi:["\u01af\u1ee1n th\u1eaft l\u01b0ng","G\u1ed1i x\u00f2e ra ngo\u00e0i"]},
+ dose:{en:"2 \u00d7 30 s per side",vi:"2 \u00d7 30 gi\u00e2y m\u1ed7i b\u00ean"}},
+
+ham_st:{cat:"stretch",
+ name:{en:"Hamstring stretch",vi:"Gi\u00e3n c\u01a1 \u0111\u00f9i sau"},
+ target:{en:"Hamstrings",vi:"\u0110\u00f9i sau"},
+ how:{en:["Place one heel on a low bench, leg straight but knee soft.","Hinge forward from the hips with a flat back.","Stop at a strong-but-comfortable stretch; hold 30 seconds."],
+      vi:["\u0110\u1eb7t m\u1ed9t g\u00f3t l\u00ean gh\u1ebf th\u1ea5p, ch\u00e2n th\u1eb3ng nh\u01b0ng g\u1ed1i h\u01a1i chùng.","G\u1eadp ng\u01b0\u1eddi t\u1eeb h\u00f4ng v\u1edbi l\u01b0ng th\u1eb3ng.","D\u1eebng \u1edf m\u1ee9c c\u0103ng r\u00f5 nh\u01b0ng d\u1ec5 ch\u1ecbu; gi\u1eef 30 gi\u00e2y."]},
+ knee:{en:"Do not lock the knee hard \u2014 a soft knee protects the joint while the muscle stretches.",vi:"Kh\u00f4ng kh\u00f3a g\u1ed1i c\u1ee9ng \u2014 g\u1ed1i h\u01a1i chùng b\u1ea3o v\u1ec7 kh\u1edbp trong khi c\u01a1 \u0111\u01b0\u1ee3c gi\u00e3n."},
+ mist:{en:["Rounding the back to reach the toes"],vi:["Cong l\u01b0ng \u0111\u1ec3 c\u1ed1 ch\u1ea1m ng\u00f3n ch\u00e2n"]},
+ dose:{en:"2 \u00d7 30 s per side",vi:"2 \u00d7 30 gi\u00e2y m\u1ed7i b\u00ean"}},
+
+hipflex_st:{cat:"stretch",
+ name:{en:"Half-kneeling hip flexor stretch",vi:"Gi\u00e3n c\u01a1 g\u1eadp h\u00f4ng t\u01b0 th\u1ebf qu\u1ef3"},
+ target:{en:"Hip flexors \u2014 the usual driver of hips-back posture",vi:"C\u01a1 g\u1eadp h\u00f4ng \u2014 th\u1ee7 ph\u1ea1m ch\u00ednh c\u1ee7a t\u01b0 th\u1ebf h\u00f4ng ng\u1ea3 sau"},
+ how:{en:["Kneel on a folded mat, other foot planted in front.","Tuck the tailbone and squeeze the back-leg glute FIRST.","Shift gently forward until the front of the back hip stretches.","Stay tall \u2014 do not lean or arch. Hold 30 seconds."],
+      vi:["Qu\u1ef3 tr\u00ean th\u1ea3m g\u1eadp \u0111\u00f4i, ch\u00e2n kia \u0111\u1eb7t ph\u00eda tr\u01b0\u1edbc.","Cu\u1ed9n x\u01b0\u01a1ng c\u1ee5t v\u00e0 si\u1ebft m\u00f4ng ch\u00e2n sau TR\u01af\u1edaC.","\u0110\u1ea9y ng\u01b0\u1eddi nh\u1eb9 v\u1ec1 tr\u01b0\u1edbc \u0111\u1ebfn khi c\u0103ng m\u1eb7t tr\u01b0\u1edbc h\u00f4ng sau.","Gi\u1eef ng\u01b0\u1eddi th\u1eb3ng \u2014 kh\u00f4ng \u0111\u1ed5 hay \u01b0\u1ee1n. Gi\u1eef 30 gi\u00e2y."]},
+ knee:{en:"Always pad the down knee. This is his highest-value stretch for the hips-drifting-back pattern.",vi:"Lu\u00f4n l\u00f3t \u0111\u1ec7m d\u01b0\u1edbi g\u1ed1i. \u0110\u00e2y l\u00e0 b\u00e0i gi\u00e3n gi\u00e1 tr\u1ecb nh\u1ea5t cho ki\u1ec3u h\u00f4ng ng\u1ea3 sau c\u1ee7a anh."},
+ mist:{en:["Arching the lower back instead of stretching the hip","Lunging far forward past the front foot"],vi:["\u01af\u1ee1n th\u1eaft l\u01b0ng thay v\u00ec gi\u00e3n h\u00f4ng","Ch\u1ed3m qu\u00e1 xa v\u01b0\u1ee3t b\u00e0n ch\u00e2n tr\u01b0\u1edbc"]},
+ dose:{en:"2 \u00d7 30 s per side",vi:"2 \u00d7 30 gi\u00e2y m\u1ed7i b\u00ean"}},
+
+calf_st:{cat:"stretch",
+ name:{en:"Calf stretch on a step",vi:"Gi\u00e3n b\u1eafp ch\u00e2n tr\u00ean b\u1eadc"},
+ target:{en:"Calves \u2014 tight calves worsen flat feet and stiff ankles",vi:"B\u1eafp ch\u00e2n \u2014 b\u1eafp ch\u00e2n c\u0103ng l\u00e0m ch\u00e2n b\u1eb9t v\u00e0 c\u1ed5 ch\u00e2n c\u1ee9ng n\u1eb7ng h\u01a1n"},
+ how:{en:["Ball of the foot on a step edge, heel hanging off.","Let the heel sink slowly below the step.","Keep the leg straight for the upper calf; slightly bent for the lower calf.","Hold 30 seconds per position."],
+      vi:["\u0110\u1eb7t \u1ee9c b\u00e0n ch\u00e2n l\u00ean m\u00e9p b\u1eadc, g\u00f3t bu\u00f4ng ra ngo\u00e0i.","\u0110\u1ec3 g\u00f3t ch\u00ecm t\u1eeb t\u1eeb xu\u1ed1ng d\u01b0\u1edbi m\u1eb7t b\u1eadc.","Ch\u00e2n th\u1eb3ng \u0111\u1ec3 gi\u00e3n b\u1eafp tr\u00ean; g\u1ed1i h\u01a1i cong \u0111\u1ec3 gi\u00e3n b\u1eafp d\u01b0\u1edbi.","Gi\u1eef 30 gi\u00e2y m\u1ed7i t\u01b0 th\u1ebf."]},
+ knee:{en:"Directly supports his knee-to-wall progress \u2014 pair them in your head.",vi:"H\u1ed7 tr\u1ee3 tr\u1ef1c ti\u1ebfp cho b\u00e0i \u00e9p g\u1ed1i ch\u1ea1m t\u01b0\u1eddng \u2014 h\u00e3y coi hai b\u00e0i l\u00e0 m\u1ed9t c\u1eb7p."},
+ mist:{en:["Bouncing at the bottom","Rushing \u2014 calves need the full 30 seconds"],vi:["N\u1ea3y ng\u01b0\u1eddi \u1edf \u0111i\u1ec3m th\u1ea5p","L\u00e0m v\u1ed9i \u2014 b\u1eafp ch\u00e2n c\u1ea7n \u0111\u1ee7 30 gi\u00e2y"]},
+ dose:{en:"2 \u00d7 30 s per side",vi:"2 \u00d7 30 gi\u00e2y m\u1ed7i b\u00ean"}}
+};
+</script>
+<script>
+/* ============ STATE ============ */
+const state={lang:"en",who:2,str:0,car:0,en:1,knee:0,time:2,type:0,built:null,filter:"all"};
+function T(){return L[state.lang];}
+
+/* ============ SESSION TEMPLATES ============ */
+const SESS={
+A:{blocks:[
+  {key:"warm",items:["bike_easy","glute_bridge_w","hip_abd_stand","leg_ext_light","box_squat_w"]},
+  {key:"main",items:["leg_press","leg_curl","chest_press","shoulder_press","tke"]},
+  {key:"core",items:["plank","dead_bug"]},
+  {key:"cool",items:["easy_spin","quad_st","ham_st"]}]},
+B:{blocks:[
+  {key:"warm",items:["bike_easy","glute_bridge_w","hip_abd_stand","box_squat_w"]},
+  {key:"main",items:["hip_thrust","rdl","hip_abd_m","lat_pulldown","seated_row","step_up","calf_raise"]},
+  {key:"core",items:["farmer"]},
+  {key:"cool",items:["easy_spin","ham_st","quad_st"]}]},
+Z:{blocks:[
+  {key:"warm",items:["bike_easy"]},
+  {key:"main",items:["zone2"]},
+  {key:"core",items:["pallof","bird_dog","side_plank","woodchop"]},
+  {key:"cool",items:["ham_st","calf_st"]}]},
+I:{blocks:[
+  {key:"warm",items:["bike_easy"]},
+  {key:"main",items:["intervals"]},
+  {key:"core",items:["plank","pallof"]},
+  {key:"cool",items:["easy_spin","quad_st","calf_st"]}]},
+R:{blocks:[
+  {key:"warm",items:["bike_easy"]},
+  {key:"main",items:["chest_press","lat_pulldown","shoulder_press","seated_row"]},
+  {key:"core",items:["pallof","dead_bug","bird_dog"]},
+  {key:"cool",items:["easy_spin"]}]}
+};
+
+/* ============ ENGINE ============ */
+function tweakSets(d,delta){
+  const f=s=>s.replace(/^(\d+)(\u2013\d+)?(\s*\u00d7)/,function(m,n,r,x){
+    return Math.max(2,Math.min(4,parseInt(n,10)+delta))+x;
+  });
+  return {en:f(d.en),vi:f(d.vi)};
+}
+function mkItem(id){return {id:id,dose:{en:EX[id].dose.en,vi:EX[id].dose.vi},chips:[]};}
+
+function buildSession(){
+  const adj=[];
+  let t;
+  const manual=["auto","A","B","Z","I","R"][state.type];
+  if(state.knee===2){t="R";adj.push("red");}
+  else if(manual!=="auto"){t=manual;}
+  else{
+    if(state.str<2&&state.str<=state.car){t=state.str===0?"A":"B";adj.push("auto_strength");}
+    else if(state.car<2){t=state.car===0?"Z":"I";adj.push("auto_cardio");}
+    else{t="Z";adj.push("auto_done");}
+  }
+  if(state.en===0&&t==="I"){t="Z";adj.push("lowiv");}
+  let blocks=SESS[t].blocks.map(function(b){return {key:b.key,items:b.items.map(mkItem)};});
+  const him=(state.who===0||state.who===2);
+  const isStr=(t==="A"||t==="B");
+  if(him){
+    ["short_foot","knee_wall","band_walk"].forEach(function(id){
+      if(!blocks[0].items.some(function(it){return it.id===id;}))blocks[0].items.push(mkItem(id));
+    });
+    const cool=blocks.find(function(b){return b.key==="cool";});
+    ["hipflex_st","calf_st"].forEach(function(id){
+      if(cool&&!cool.items.some(function(it){return it.id===id;}))cool.items.push(mkItem(id));
+    });
+    blocks.forEach(function(b){b.items.forEach(function(it){
+      if(it.id==="leg_press"||it.id==="step_up"||it.id==="calf_raise")it.chips.push("foot");
+    });});
+    adj.push("him");
+  }
+  if(state.knee===1){
+    blocks.forEach(function(b){
+      b.items=b.items.filter(function(it){return it.id!=="step_up";});
+      b.items.forEach(function(it){if(EX[it.id].cat==="legs")it.chips.push("cut");});
+    });
+    adj.push("amber");
+  }
+  let setDelta=0;
+  if(state.en===0){setDelta-=1;adj.push("lowen");}
+  if(state.en===2&&isStr){
+    const main=blocks.find(function(b){return b.key==="main";});
+    main.items.slice(0,2).forEach(function(it){it.dose=tweakSets(it.dose,1);it.chips.push("plus");});
+    adj.push("highen");
+  }
+  if(state.time===0){
+    setDelta-=1;
+    if(isStr){const m=blocks.find(function(b){return b.key==="main";});m.items=m.items.slice(0,4);}
+    blocks.forEach(function(b){if(b.key==="cool")b.items=b.items.filter(function(it){return it.id!=="easy_spin";});});
+    blocks.forEach(function(b){b.items.forEach(function(it){
+      if(it.id==="zone2")it.dose={en:"20\u201325 min",vi:"20\u201325 ph\u00fat"};
+    });});
+    adj.push("t30");
+  }else if(state.time===1){
+    if(isStr){const m=blocks.find(function(b){return b.key==="main";});if(m.items.length>4)m.items=m.items.slice(0,m.items.length-1);}
+    blocks.forEach(function(b){if(b.key==="cool")b.items=b.items.filter(function(it){return it.id!=="easy_spin";});});
+    adj.push("t45");
+  }else if(state.time===3){
+    const cool=blocks.find(function(b){return b.key==="cool";});
+    if(cool){const z=mkItem("zone2");z.dose={en:"+10 min optional",vi:"+10 ph\u00fat t\u00f9y ch\u1ecdn"};z.chips.push("easy");cool.items.push(z);}
+    adj.push("t75");
+  }
+  if(setDelta!==0){
+    blocks.forEach(function(b){
+      if(b.key==="main"||b.key==="core")b.items.forEach(function(it){it.dose=tweakSets(it.dose,setDelta);});
+    });
+  }
+  if(t==="I")adj.push("ivon");
+  state.built={t:t,adj:adj,blocks:blocks};
+  renderSession();
+  const w=document.getElementById("sessionWrap");
+  w.classList.add("on");
+  w.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function chipClass(c){return c==="foot"?"foot":c==="plus"?"up":"warn";}
+
+function renderSession(){
+  const b=state.built;if(!b)return;
+  const t=T();const lang=state.lang;
+  let h='<div class="shead"><h3>'+t.sess[b.t]+'</h3><span class="dur">~'+t.time[state.time]+'</span></div>';
+  h+='<div class="swhy"><b>'+t.why+'</b><ul>'+b.adj.map(function(k){return '<li>'+t.adj[k]+'</li>';}).join("")+'</ul></div>';
+  b.blocks.forEach(function(blk,i){
+    if(!blk.items.length)return;
+    h+='<div class="block"><h4><span class="bno">'+t.blockNo[i]+'</span>'+t.blocks[blk.key]+'</h4>';
+    blk.items.forEach(function(it){
+      const ex=EX[it.id];
+      h+='<div class="exrow"><span class="plate" style="--pc:'+CATS[ex.cat].c+'"></span>'
+        +'<div class="exmain"><span class="exname"><button type="button" onclick="openEx(\''+it.id+'\')">'+ex.name[lang]+'</button></span>';
+      if(it.chips.length)h+='<div>'+it.chips.map(function(c){return '<span class="chip '+chipClass(c)+'">'+t.chips[c]+'</span>';}).join("")+'</div>';
+      h+='</div><div class="dose">'+it.dose[lang]+'</div></div>';
+    });
+    h+='</div>';
+  });
+  h+='<div class="swhy" style="border-bottom:0;border-top:1px solid var(--line)">'+t.rest+'</div>';
+  document.getElementById("sessionCard").innerHTML=h;
+}
+
+/* ============ SEGMENTED CONTROLS ============ */
+const SEGDEFS=[
+  {el:"segWho",key:"who",lab:"who"},
+  {el:"segStr",key:"str",lab:"cnt"},
+  {el:"segCar",key:"car",lab:"cnt"},
+  {el:"segEn",key:"en",lab:"en"},
+  {el:"segKnee",key:"knee",lab:"knee",knee:true},
+  {el:"segTime",key:"time",lab:"time"},
+  {el:"segType",key:"type",lab:"types"}
+];
+function renderSegs(){
+  SEGDEFS.forEach(function(d){
+    const c=document.getElementById(d.el);c.innerHTML="";
+    L[state.lang][d.lab].forEach(function(txt,i){
+      const b=document.createElement("button");
+      b.type="button";b.textContent=txt;
+      b.setAttribute("aria-pressed",state[d.key]===i);
+      if(d.knee)b.className=["kg","ka","kr"][i];
+      b.onclick=function(){state[d.key]=i;renderSegs();};
+      c.appendChild(b);
+    });
+  });
+}
+
+/* ============ LIBRARY ============ */
+function renderFilters(){
+  const t=T();const wrap=document.getElementById("filters");wrap.innerHTML="";
+  ["all","warm","legs","push","pull","core","cardio","stretch"].forEach(function(c){
+    const b=document.createElement("button");
+    b.type="button";
+    b.setAttribute("aria-pressed",state.filter===c);
+    b.innerHTML=(c!=="all"?'<span class="plate" style="--pc:'+CATS[c].c+'"></span>':"")+t.cats[c];
+    b.onclick=function(){state.filter=c;renderFilters();renderLib();};
+    wrap.appendChild(b);
+  });
+}
+function renderLib(){
+  const t=T();const lang=state.lang;let h="";
+  Object.keys(EX).forEach(function(id){
+    const ex=EX[id];
+    if(state.filter!=="all"&&ex.cat!==state.filter)return;
+    h+='<details class="ex" id="ex-'+id+'"><summary>'
+      +'<span class="plate" style="--pc:'+CATS[ex.cat].c+'"></span>'
+      +'<span class="nm"><span class="n1">'+ex.name[lang]+'</span><br><span class="n2">'+ex.target[lang]+'</span></span>'
+      +'<span class="arrow">\u203a</span></summary>'
+      +'<div class="exbody">'
+      +'<div class="exsec"><div class="tt">'+t.t_how+'</div><ol>'+ex.how[lang].map(function(s){return '<li>'+s+'</li>';}).join("")+'</ol></div>'
+      +'<div class="exsec"><div class="tt">'+t.t_mist+'</div><ul>'+ex.mist[lang].map(function(s){return '<li>'+s+'</li>';}).join("")+'</ul></div>'
+      +'<div class="kneenote"><b>'+t.t_knee+':</b> '+ex.knee[lang]+'</div>'
+      +'<div class="dosebar">'+t.t_dose+': '+ex.dose[lang]+'</div>'
+      +'</div></details>';
+  });
+  document.getElementById("libGrid").innerHTML=h;
+}
+function openEx(id){
+  if(state.filter!=="all"&&EX[id].cat!==state.filter){state.filter="all";renderFilters();renderLib();}
+  const el=document.getElementById("ex-"+id);
+  if(el){el.open=true;el.scrollIntoView({behavior:"smooth",block:"center"});}
+}
+
+/* ============ REFERENCE ============ */
+function updHR(v){
+  v=parseInt(v,10);
+  document.getElementById("ageOut").textContent=v;
+  const max=Math.round(208-0.7*v);
+  document.getElementById("hrMax").textContent=max;
+  document.getElementById("hrZ2").textContent=Math.round(max*0.6)+"\u2013"+Math.round(max*0.7);
+  document.getElementById("hrIv").textContent=Math.round(max*0.8)+"\u2013"+Math.round(max*0.88);
+}
+function renderTL(){
+  const t=T();
+  document.getElementById("tlWrap").innerHTML=t.tl.map(function(r,i){
+    return '<div class="tlrow '+["g","a","r"][i]+'"><span class="dot"></span><div><b>'+r[0]+'</b>'+r[1]+'</div></div>';
+  }).join("");
+}
+function renderFeet(){
+  const t=T();
+  document.getElementById("feetWrap").innerHTML=t.feet.map(function(p){
+    return '<div><b>'+p[0]+'</b><p style="margin-top:4px;font-size:14.5px;color:var(--ink-soft)">'+p[1]+'</p></div>';
+  }).join("");
+}
+
+/* ============ I18N ============ */
+const STATIC=["ey1","h_engine","p_engine","q_str","q_car","q_en","q_knee","q_time","ey2","h_lib","p_lib","ey3","h_ref","r_hr","r_age","r_max","r_z2","r_iv","b1","b2","b3","b4","b5","r_talk","r_tl","r_ft"];
+function setStatics(){
+  const t=T();
+  document.getElementById("brandTitle").textContent=t.brand;
+  STATIC.forEach(function(k){const el=document.getElementById(k);if(el)el.textContent=t[k];});
+  document.getElementById("q_who").firstChild.textContent=t.q_who+" ";
+  document.getElementById("q_who_h").textContent=t.q_who_h;
+  document.getElementById("q_type").firstChild.textContent=t.q_type+" ";
+  document.getElementById("q_type_h").textContent=t.q_type_h;
+  document.getElementById("btnBuild").textContent=t.build;
+  document.getElementById("foot").textContent=t.foot;
+}
+function setLang(l){
+  state.lang=l;
+  document.documentElement.lang=l;
+  document.getElementById("langEN").setAttribute("aria-pressed",l==="en");
+  document.getElementById("langVI").setAttribute("aria-pressed",l==="vi");
+  setStatics();renderSegs();renderFilters();renderLib();renderTL();renderFeet();
+  if(state.built)renderSession();
+}
+
+/* ============ INIT ============ */
+setStatics();renderSegs();renderFilters();renderLib();renderTL();renderFeet();updHR(40);
+</script>
+</body>
+</html>
